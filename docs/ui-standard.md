@@ -161,6 +161,8 @@ Both are real buttons, so the keyboard reaches them.
 A field has a 10px square instead of the caret: empty, or with the color of its line while
 it is plotted. Its row is then lit, with the trash at the right: only an icon, to leave the room to the text.
 
+A tool shows only when the log has its data (`needs`, in `features/sidebar/lib/tools.js`).
+
 The search shows only what it finds, in open sections, with the text that matches in bold and
 underlined. The sections without results go away, and Plots folds.
 

@@ -47,6 +47,7 @@ export const store = reactive({
     mapError: null,
     plotLoading: false,
     timeRange: null,
+    messageTypes: {},
     textMessages: [],
     namedFloats: [],
     metadata: null,

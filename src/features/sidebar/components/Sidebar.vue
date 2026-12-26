@@ -192,20 +192,10 @@ import { matches, searchWords } from "@/features/sidebar/lib/search.js";
 import { computed } from "vue";
 import { store, undoablePlots, undoPlots } from "@/shared/stores/index.js";
 import { downloadData } from "@/shared/lib/download.js";
+import { toolsFor } from "@/features/sidebar/lib/tools.js";
 import PlotSetup from "@/features/plot/components/PlotSetup.vue";
 import Collapse from "@/shared/ui/Collapse.vue";
 import PanelSection from "@/shared/ui/PanelSection.vue";
-
-// the tool windows, by use; flag is what shows them in the store
-const WIDGETS = [
-    { flag: "showAttitude", name: "Attitude", icon: "fa-plane-departure" },
-    { flag: "showRcInputs", name: "RC Inputs", icon: "fa-gamepad" },
-    { flag: "showParams", name: "Parameters", icon: "fa-sliders" },
-    { flag: "showMessages", name: "Messages", icon: "fa-comment" },
-    { flag: "showDeviceIDs", name: "Sensors", icon: "fa-microchip" },
-    { flag: "showEkfHelper", name: "EKF Helper", icon: "fa-heart-pulse" },
-    { flag: "showMagfit", name: "Mag Fit", icon: "fa-compass" },
-];
 
 export default {
     name: "Sidebar",
@@ -284,12 +274,7 @@ export default {
             return this.state.logType === "tlog";
         },
         widgets() {
-            // these two need their data
-            const missing = {
-                showParams: !this.state.params,
-                showMessages: !this.state.textMessages,
-            };
-            return WIDGETS.filter(({ flag }) => !missing[flag]);
+            return toolsFor(this.state);
         },
         // the files inside a DataFlash log, such as @SYS/uarts.txt
         files() {

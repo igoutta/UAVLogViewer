@@ -251,6 +251,8 @@ The work is split in two:
   component of the field was 0.
 - MagFit leaves out the compasses that the vehicle lacks, always at 0. If the log does not
   have the current offsets, it says so and does not offer new ones to download.
+- The sidebar only offers the tools that the log has data for: with a DJI log there
+  is no Mag Fit, Sensors, Messages or EKF Helper, which were empty or kept waiting.
 - New attitude indicator: one horizon in the whole face, a roll scale with marks
   at 10, 20, 30, 45, 60 and 90 degrees, a pitch scale with numbers, and the
   heading. The horizon no longer stops at 30 degrees of pitch. It has no window
