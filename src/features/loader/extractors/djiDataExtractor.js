@@ -4,15 +4,18 @@ globalThis.radians = function (a) {
     return 0.0174533 * a;
 };
 
-// OSD points at least 200 ms apart, skipping samples without a position (latitude 0)
-function osdTrajectory(gpsData) {
+// OSD points at least 200 ms apart, skipping samples without a position (latitude 0). The altitude is
+// the home's plus the height, and the home's is 0 until the drone tells it, about a second later:
+// those samples are left out, or the track would start at sea level.
+function osdTrajectory(gpsData, home) {
+    const known = home?.altitude.findIndex((altitude) => altitude !== 0) ?? 0;
     const trajectory = [];
     const timeTrajectory = {};
     let startAltitude = null;
     let start = 0;
     for (const i in gpsData.time_boot_ms) {
         const time = gpsData.time_boot_ms[i];
-        if (time - start < 200) {
+        if (i < known || time - start < 200) {
             continue;
         }
         start = time;
@@ -130,15 +133,13 @@ export class DjiDataExtractor {
 
     static extractTrajectory(messages, source) {
         // returns a dict with the trajectories found
-        console.log("extractTrajectory", messages, source);
         const ret = {};
         if ("OSD" in messages && source === "OSD") {
-            const trajectory = osdTrajectory(messages.OSD);
+            const trajectory = osdTrajectory(messages.OSD, messages.HOME);
             if (trajectory) {
                 ret.OSD = trajectory;
             }
         }
-        console.log("extractTrajectory", ret);
         return ret;
     }
 

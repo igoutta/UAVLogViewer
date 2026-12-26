@@ -146,7 +146,13 @@ The work is split in two:
   The plots' code (Plotly) downloads right after it, so a log can still be plotted
   if the connection is lost, and the 3D view's (Cesium) when a log starts to load.
   If a download fails, the view says so and tries again the next time it is shown.
-- DJI: the gimbal's fields can be plotted: its name in lower case was not accepted.
+- DJI: the menu has every field of the log that can be plotted, about 130: the gimbal's
+  too, the voltage of each cell, the wind, the distance to the home... Yes and no
+  are 1 and 0; they drew nothing.
+- DJI: logs with other aircraft around (ADS-B) open; they failed.
+- DJI: older logs open without a connection. Only the encrypted ones, since version
+  13, ask DJI for their keys.
+- DJI: the 3D track starts at the takeoff. It had a vertical line from sea level.
 - DJI: newer aircraft and correct dates for recent ones (a Mini 4 Pro log started
   in 1970). Two fields changed name: `isGpdUsed` is `isGpsUsed`, and
   `isAcceletorOverRange` is `isAccelerometerOverRange`.
