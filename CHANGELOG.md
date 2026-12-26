@@ -152,6 +152,9 @@ The work is split in two:
 - DJI: logs with other aircraft around (ADS-B) open; they failed.
 - DJI: older logs open without a connection. Only the encrypted ones, since version
   13, ask DJI for their keys.
+- DJI: the encrypted logs asked for their keys through a server that no longer exists.
+  Now the app's own server asks for them: the dev server does, others need a rule
+  (see the README). Without the keys, the message says why the log does not open.
 - DJI: the 3D track starts at the takeoff. It had a vertical line from sea level.
 - DJI: newer aircraft and correct dates for recent ones (a Mini 4 Pro log started
   in 1970). Two fields changed name: `isGpdUsed` is `isGpsUsed`, and

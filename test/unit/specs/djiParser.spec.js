@@ -88,6 +88,17 @@ test("only the encrypted logs ask DJI for their keys", async () => {
     log.version = 13;
     await parse();
     expect(log.fetchKeychains).toHaveBeenCalledOnce();
+    // through the app's own server
+    const [, url] = log.fetchKeychains.mock.calls[0];
+    expect(new URL(url).host).toBe(location.host);
+});
+
+test("without the keys, the error says why", async () => {
+    log.version = 14;
+    log.fetchKeychains = vi.fn(async () => {
+        throw new Error("DJI Api error: Unable to fetch request");
+    });
+    await expect(parse()).rejects.toThrow("this DJI log is encrypted");
 });
 
 test("the track starts when the altitude of the home is known", async () => {

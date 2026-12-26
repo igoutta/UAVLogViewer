@@ -3,11 +3,26 @@ import { DJILog } from "dji-log-parser-js";
 // the first version whose logs are encrypted
 const ENCRYPTED_VERSION = 13;
 
-const keysOf = (log) =>
-    log.fetchKeychains(
-        "f05e96fa44f3f36eb9962948bac0f77",
-        "//proxy.galvanicloop.com/https://dev.dji.com/openapi/v1/flight-records/keychains",
-    );
+// DJI gives the keys of a log, but browsers can't read its answer: the server of the app asks for them
+// (dji-keychains, next to index.html). This worker is in static/, or in src/ in the dev server.
+const KEYS_URL = new URL(
+    import.meta.env.DEV ? "/dji-keychains" : "../dji-keychains",
+    globalThis.location.href,
+).href;
+
+async function keysOf(log) {
+    try {
+        return await log.fetchKeychains(
+            "f05e96fa44f3f36eb9962948bac0f77",
+            KEYS_URL,
+        );
+    } catch (cause) {
+        throw new Error(
+            "this DJI log is encrypted, and its keys could not be obtained from DJI",
+            { cause },
+        );
+    }
+}
 
 const isObject = (value) =>
     typeof value === "object" && value !== null && !Array.isArray(value);

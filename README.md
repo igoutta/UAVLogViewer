@@ -216,6 +216,23 @@ Serves the built app as a non-root user. To match your local UID/GID:
 docker build --build-arg USER_UID=$(id -u) --build-arg USER_GID=$(id -g) -t uavlogviewer .
 ```
 
+### Encrypted DJI logs
+
+DJI encrypts its logs since version 13 of their format. DJI gives the keys of each
+log, but only to servers, so the one that serves the app has to ask for them at
+`dji-keychains`, next to `index.html`. The dev server does; the static servers above
+do not, and there these logs do not open. The others need nothing. With nginx:
+
+```nginx
+location = /dji-keychains {
+    proxy_pass https://dev.dji.com/openapi/v1/flight-records/keychains;
+    proxy_ssl_server_name on;
+    proxy_set_header Origin "";
+    proxy_set_header Referer "";
+    proxy_set_header Cookie "";
+}
+```
+
 ## Offline use with 3D terrain
 
 Without internet, the viewer still parses and plots logs, and the 3D view uses

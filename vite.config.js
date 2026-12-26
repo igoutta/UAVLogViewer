@@ -120,6 +120,19 @@ export default defineConfig(({ command, mode }) => ({
                 target: "https://plot.ardupilot.org",
                 changeOrigin: true,
             },
+            // The keys of the encrypted DJI logs (see djiParser.js). DJI only answers to servers: this one
+            // asks by itself, without what the browser says of the page.
+            "/dji-keychains": {
+                target: "https://dev.dji.com",
+                changeOrigin: true,
+                rewrite: () => "/openapi/v1/flight-records/keychains",
+                configure: (proxy) =>
+                    proxy.on("proxyReq", (request) => {
+                        for (const name of ["origin", "referer", "cookie"]) {
+                            request.removeHeader(name);
+                        }
+                    }),
+            },
             // the upload and Eniro map backend plot.ardupilot.org runs next to the app
             "/upload": "http://localhost:8001",
             "/uploaded": "http://localhost:8001",
