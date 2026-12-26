@@ -3,6 +3,8 @@
 A browser-based log viewer for MAVLink telemetry (`.tlog`), dataflash (`.bin`)
 and DJI (`.txt`) logs. Live demo: [plot.ardupilot.org](http://plot.ardupilot.org).
 
+How to plot more than a field: see the [guide to plot expressions](docs/expressions.md).
+
 What changed: see the [changelog](CHANGELOG.md).
 
 ![log seeking](preview.gif "Logo Title Text 1")

@@ -26,6 +26,8 @@ The work is split in two:
   `expected_mag_yaw`, `earth_field_error`, `distance_two`, `distance_home`,
   `diff`, `sim_body_rates`, and `delta` with a time. `getParam()`, `ln`,
   `arcsin`, `arccos` and `arctan` work too.
+- A [guide to plot expressions](docs/expressions.md): the fields, operators and functions,
+  with examples to copy for each kind of log.
 - DataFlash logs: the functions that use a position (`expected_mag`, `mag_yaw`,
   `earth_field_error`, `distance_home`...) work, and so do their presets. They took the
   coordinates for degrees, and the log has them multiplied by 10,000,000.

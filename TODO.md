@@ -33,8 +33,6 @@ optimization are done; next comes the 2.0.0 release.
 
 ## Improvements
 
-- [ ] Guide to plot expressions for users: functions, `getParam()`,
-      constants and examples.
 - [ ] Add a rule in the 3D scene view to measure distances and angles.
 - [ ] Add a linear compass visualizer in the 3D scene view for the drone.
 
