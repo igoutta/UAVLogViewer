@@ -196,6 +196,9 @@ The work is split in two:
 - Sensors is a table: the parameter, the sensor, its address and its bus.
 - Mag Fit takes half the space: the position and the comparison of two compasses are a line
   each, and what a fit finds shows in the same table, under the values of the log.
+- Save, in Parameters, and the download of Mag Fit write `.param` files as Mission Planner's
+  (`NAME,value`), which it opens directly. They were `.txt` files with another format each.
+  They keep their comments.
 - Open, beside the file's name, loads another log without reloading the page. The tool
   windows stay open, with the new log. It warns before losing plots, and so does the
   browser when you close or reload the page.

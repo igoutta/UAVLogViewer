@@ -16,7 +16,8 @@ src/
     │   ├── WidgetBar.vue        title bar: icon, name and close button
     │   └── widget.css           shell, handles, content, modifiers and controls
     ├── lib/
-    │   └── compassMessages.js   the messages with a compass, for Mag Fit and the sidebar
+    │   ├── compassMessages.js   the messages with a compass, for Mag Fit and the sidebar
+    │   └── paramFile.js         the .param files, for Parameters and Mag Fit
     └── instances/
         ├── AttitudeWidget.vue
         ├── DeviceIDViewer.vue

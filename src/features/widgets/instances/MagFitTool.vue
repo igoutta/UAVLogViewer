@@ -278,6 +278,7 @@ import WidgetBar from "@/features/widgets/core/WidgetBar.vue";
 import { Vector3 } from "@/shared/lib/mavextra/vector3";
 import { Matrix3 } from "@/shared/lib/mavextra/matrix3";
 import { downloadData } from "@/shared/lib/download.js";
+import { paramFile } from "@/features/widgets/lib/paramFile.js";
 import {
     compassMessagesOf,
     hasReadings,
@@ -738,18 +739,14 @@ export default {
                 );
             }
 
-            let content = "";
-            content += `# Compass-fit params from file: ${this.state.file}\n`;
-            content += `# Date: ${new Date()}\n`;
-
-            const fileName = `${this.state.file}.params`;
-
-            for (const param of params) {
-                // Calculate space between name and value to make it pretty
-                content += `${param[0]}, ${param[1]}\n`;
-            }
-
-            downloadData(content, `${fileName}-compassfit.txt`, "text/plain");
+            downloadData(
+                paramFile(
+                    `Compass-fit params from file: ${this.state.file}`,
+                    params,
+                ),
+                `${this.state.file}-compassfit.param`,
+                "text/plain",
+            );
         },
         plotRaw(instance) {
             this.state.plotOn = true;
