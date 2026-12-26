@@ -91,10 +91,18 @@ import { store } from "@/shared/stores/index.js";
 import { useWidget, widgetProps } from "@/features/widgets/core/useWidget.js";
 import { Interpolator } from "@/shared/lib/interpolator.js";
 
-// the message with the sticks, by type of log, and its fields for channels 1 to 4
+// the message with the sticks, by type of log, and its fields for channels 1 to 4: roll, pitch,
+// throttle and yaw
 const SOURCES = {
     RC_CHANNELS: ["chan1_raw", "chan2_raw", "chan3_raw", "chan4_raw"],
     RCIN: ["C1", "C2", "C3", "C4"],
+    // DJI: from -1 to 1
+    RC: [
+        "aileronNormalized",
+        "elevatorNormalized",
+        "throttleNormalized",
+        "rudderNormalized",
+    ],
 };
 const POLL_MS = 200;
 const TIMEOUT_MS = 15000;
@@ -184,6 +192,10 @@ export default {
             }
             return ((value - param("TRIM", 1500)) * reverse + 500) / 10;
         },
+        // the same for DJI's sticks, up and to the right from -1 to 1
+        normalizedPosition(value) {
+            return 50 + 50 * value;
+        },
         // the message's data, decoded on demand
         load(type) {
             this.$eventHub.$emit("loadType", type);
@@ -214,6 +226,8 @@ export default {
                 if (this.closed) {
                     return;
                 }
+                this.toPercent =
+                    type === "RC" ? this.normalizedPosition : this.position;
                 const channels = SOURCES[type].map((field) => message[field]);
                 this.interpolated = new Interpolator(
                     message.time_boot_ms,
@@ -233,7 +247,7 @@ export default {
         setTime(time) {
             try {
                 const sticks = this.interpolated.at(time);
-                if (this.state.params.get("RCMAP_ROLL") !== undefined) {
+                if (this.state.params?.get("RCMAP_ROLL") !== undefined) {
                     // validate as some logs have weird values here...
                     if (
                         this.state.params.get("RCMAP_ROLL") > 0 &&
@@ -257,7 +271,7 @@ export default {
                             ) - 1;
                     }
                 }
-                this.channels = sticks.map(this.position);
+                this.channels = sticks.map(this.toPercent);
             } catch (e) {
                 console.log(e);
             }

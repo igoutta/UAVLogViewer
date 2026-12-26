@@ -88,6 +88,28 @@ describe("the sticks' data", () => {
         expect(at(5)).toEqual([1000, 1100, 1200, 1300]);
     });
 
+    test("the sticks of a DJI log, which has no parameters", async () => {
+        const RC = {
+            time_boot_ms: [0, 10, 20],
+            aileronNormalized: [0, 1, 1],
+            elevatorNormalized: [0, 1, 1],
+            throttleNormalized: [0, -1, -1],
+            rudderNormalized: [0, -0.5, -0.5],
+        };
+        const widget = {
+            ...RcInputsViewer.methods,
+            state: { messageTypes: { RC: {} }, messages: { RC } },
+            $eventHub: { $emit() {}, $on() {} },
+        };
+        await widget.init();
+        expect(widget.channels).toEqual([50, 50, 50, 50]);
+        widget.setTime(10);
+        const [left, right] = sticks("2", widget.channels);
+        // throttle down and rudder half to the left; stick forward and to the right
+        expect([left.x, left.y]).toEqual([-17.5, 35]);
+        expect([right.x, right.y]).toEqual([35, -35]);
+    });
+
     test("asks for nothing when the log has neither", async () => {
         const { asked, heard } = await open({ ATT: {} }, {});
         expect([asked, heard]).toEqual([[], []]);

@@ -28,6 +28,32 @@ import { useWidget, widgetProps } from "@/features/widgets/core/useWidget.js";
 import AttitudeIndicator from "@/shared/ui/AttitudeIndicator.vue";
 import { Interpolator } from "@/shared/lib/interpolator.js";
 
+const toDegrees = (radians) => (radians * 180) / Math.PI;
+
+// The times and, for each, how much the horizon turns, the pitch and the heading, in degrees
+function attitudeOf({ ATTITUDE, ATT, OSD }) {
+    const samples = ({ time_boot_ms: times }, at) => ({
+        times,
+        angles: Array.from(times, (_, i) => at(i)),
+    });
+    if (ATTITUDE) {
+        const { roll, pitch, yaw } = ATTITUDE;
+        return samples(ATTITUDE, (i) =>
+            [-roll[i], pitch[i], yaw[i]].map(toDegrees),
+        );
+    }
+    if (ATT) {
+        const { Roll, Pitch, Yaw } = ATT;
+        return samples(ATT, (i) => [-Roll[i], Pitch[i], Yaw[i]]);
+    }
+    if (OSD) {
+        // DJI
+        const { roll, pitch, yaw } = OSD;
+        return samples(OSD, (i) => [-roll[i], pitch[i], yaw[i]]);
+    }
+    return { times: [], angles: [] };
+}
+
 export default {
     name: "AttitudeViewer",
     components: {
@@ -54,31 +80,12 @@ export default {
         };
     },
     mounted() {
-        let x, y, msg;
-        if ("ATTITUDE" in this.state.messages) {
-            x = this.state.messages.ATTITUDE.time_boot_ms;
-            y = [];
-            msg = this.state.messages.ATTITUDE;
-            for (const i in msg.time_boot_ms) {
-                y.push([
-                    (msg.roll[i] * -180) / Math.PI,
-                    (msg.pitch[i] * 180) / Math.PI,
-                    (msg.yaw[i] * 180) / Math.PI,
-                ]);
-            }
-        } else if ("ATT" in this.state.messages) {
-            x = this.state.messages.ATT.time_boot_ms;
-            y = [];
-            msg = this.state.messages.ATT;
-            for (const i in msg.time_boot_ms) {
-                y.push([-msg.Roll[i], msg.Pitch[i], msg.Yaw[i]]);
-            }
-        }
-        if (!y?.length) {
+        const { times, angles } = attitudeOf(this.state.messages);
+        if (angles.length === 0) {
             // a log without attitude
             return;
         }
-        this.interpolated = new Interpolator(x, y);
+        this.interpolated = new Interpolator(times, angles);
         this.setTime(this.state.cursorTime ?? 0);
         this.$eventHub.$on("cesium-time-changed", this.setTime);
         this.$eventHub.$on("hoveredTime", this.setTime);
