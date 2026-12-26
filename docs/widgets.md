@@ -13,6 +13,7 @@ src/
 └── features/widgets/
     ├── core/
     │   ├── useWidget.js         move, resize and close
+    │   ├── WidgetBar.vue        title bar: icon, name and close button
     │   └── widget.css           shell, handles, content, modifiers and controls
     ├── lib/
     │   └── compassMessages.js   the messages with a compass, for Mag Fit and the sidebar
@@ -52,7 +53,7 @@ elsewhere. The 3D settings, for example, are a panel of the 3D view:
 
 5. If it can't be resized, declare
    `props: { ...widgetProps, resizeable: { type: Boolean, default: false } }` and
-   add `uav-widget--no-resize` to the outer `<div>`.
+   leave out `.uav-widget__resize`.
 
 ### Template
 
@@ -68,14 +69,9 @@ elsewhere. The 3D settings, for example, are a panel of the 3D view:
             left: left + 'px',
         }"
     >
-        <span class="uav-widget__move"></span>
+        <!-- its name and icon in the sidebar (features/sidebar/lib/tools.js) -->
+        <WidgetBar name="<Name>" icon="fa-<icon>" @close="close()" />
         <span class="uav-widget__resize"></span>
-        <button
-            type="button"
-            class="uav-widget__close"
-            aria-label="Close"
-            @click="close()"
-        ></button>
         <div class="uav-widget__content">
             <!-- widget content -->
         </div>
@@ -87,9 +83,11 @@ elsewhere. The 3D settings, for example, are a panel of the 3D view:
 
 ```js
 import { useWidget, widgetProps } from "@/features/widgets/core/useWidget.js";
+import WidgetBar from "@/features/widgets/core/WidgetBar.vue";
 
 export default {
     name: "<Name>Viewer",
+    components: { WidgetBar },
     props: widgetProps,
     emits: ["close"],
     setup(props, { emit }) {
@@ -97,8 +95,8 @@ export default {
             name: "<Name>Viewer", // the window's id is pane<Name>Viewer
             width: 300,
             height: 215,
-            left: 12, // from the right edge of the sidebar
-            top: 0,
+            left: 200, // from the right edge of the sidebar, clear of "Color by"
+            top: 48, // under the 3D view's toolbar
         });
     },
 };
@@ -107,27 +105,26 @@ export default {
 ## How moving and resizing work
 
 `useWidget()` listens on the outer `<div>` and looks at where the press starts: the
-top-left corner moves the window and the bottom-right corner resizes it. The
-move handle works wherever it is, so the instruments have it inside. Each corner is 1.5 times
-`--uav-handle-size` (20 px in `widget.css`), so 30 px, and follows that variable.
+title bar moves the window and the bottom-right corner resizes it. The instruments
+have no bar, but a move handle inside (`.uav-widget__move`). The corner is 1.5 times
+`--uav-handle-size` (16 px in `widget.css`), so 24 px, and follows that variable.
 
 ## Classes
 
 All in `widget.css`.
 
-| Class                         | Use                                                                   |
-| ----------------------------- | --------------------------------------------------------------------- |
-| `.uav-widget`                 | The window                                                            |
-| `.uav-widget__move`           | Handle in the top-left corner                                         |
-| `.uav-widget__resize`         | Handle in the bottom-right corner                                     |
-| `.uav-widget__close`          | Close button in the top-right corner                                  |
-| `.uav-widget__content`        | Content: scrolls down, wraps long words, ends above the resize handle |
-| `.uav-widget__value`          | Value on the right of a list item                                     |
-| `.uav-widget__table`          | Table across the window, with its header set apart                    |
-| `.uav-widget--no-resize`      | Hides the resize handle (MagFit)                                      |
-| `.uav-widget--auto`           | The content sets the size (MagFit)                                    |
-| `.uav-widget__content--dense` | Less padding at the sides (MagFit)                                    |
-| `.uav-widget--instrument`     | Attitude and RC inputs: no window around them, handles inside         |
+| Class                     | Use                                                                   |
+| ------------------------- | --------------------------------------------------------------------- |
+| `.uav-widget`             | The window                                                            |
+| `.uav-widget__bar`        | Title bar, in `WidgetBar.vue`                                         |
+| `.uav-widget__title`      | Its icon and name, which move the window                              |
+| `.uav-widget__move`       | What moves an instrument                                              |
+| `.uav-widget__resize`     | Handle in the bottom-right corner                                     |
+| `.uav-widget__close`      | Close button, in `WidgetBar.vue`                                      |
+| `.uav-widget__content`    | Content: scrolls down, wraps long words, ends above the resize handle |
+| `.uav-widget__table`      | Table across the window, with its header set apart                    |
+| `.uav-widget--auto`       | The content sets the size (MagFit)                                    |
+| `.uav-widget--instrument` | Attitude and RC inputs: no window around them, handles inside         |
 
 ## Common problems
 

@@ -1,196 +1,179 @@
 <template>
     <div
         :id="getDivName()"
-        class="uav-widget uav-widget--no-resize uav-widget--auto"
+        class="uav-widget uav-widget--auto"
         :style="{ top: top + 'px', left: left + 'px' }"
     >
-        <span class="uav-widget__move"></span>
-        <span class="uav-widget__resize"></span>
-        <button
-            type="button"
-            class="uav-widget__close"
-            aria-label="Close"
-            @click="close()"
-        ></button>
-        <div class="uav-widget__content uav-widget__content--dense">
-            <div class="header">
-                <h5>Mag Fit Tool</h5>
+        <WidgetBar name="Mag Fit" icon="fa-compass" @close="close()" />
+        <div class="uav-widget__content">
+            <div class="section">
+                <div class="line">
+                    <b>Position</b>
+                    <template v-if="GpsPosition">
+                        {{ GpsPosition.lat }}, {{ GpsPosition.lon }}
+                    </template>
+                    <template v-else>
+                        <input
+                            v-model="userLat"
+                            type="text"
+                            size="10"
+                            placeholder="Latitude"
+                            aria-label="Latitude"
+                        />
+                        <input
+                            v-model="userLon"
+                            type="text"
+                            size="10"
+                            placeholder="Longitude"
+                            aria-label="Longitude"
+                        />
+                        <button
+                            :disabled="fetchingLocation"
+                            @click="getLocationFromIp()"
+                        >
+                            <i
+                                class="fa-solid fa-location-crosshairs"
+                                aria-hidden="true"
+                            ></i>
+                            {{
+                                fetchingLocation ? "Locating..." : "Get from IP"
+                            }}
+                        </button>
+                    </template>
+                    <b class="field">Earth field</b>
+                    {{ printEarthField }}
+                </div>
+                <p v-if="locationError" class="failure" role="alert">
+                    {{ locationError }}
+                </p>
+                <p v-if="!positionValid" class="hint">
+                    Enter a latitude and a longitude to fit the compasses
+                </p>
             </div>
             <div class="section">
-                <h6>Location</h6>
-                <table>
-                    <thead>
-                        <tr>
-                            <th scope="col">Field</th>
-                            <th scope="col">Value</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-if="GpsPosition">
-                            <td><label for="gps-position-lat">Lat</label></td>
-                            <td>
-                                <input
-                                    id="gps-position-lat"
-                                    v-model="GpsPosition.lat"
-                                    type="text"
-                                    disabled
-                                    readonly
-                                    size="10"
-                                />
-                            </td>
-                        </tr>
-                        <tr v-if="GpsPosition">
-                            <td><label for="gps-position-lon">Lon</label></td>
-                            <td>
-                                <input
-                                    id="gps-position-lon"
-                                    v-model="GpsPosition.lon"
-                                    type="text"
-                                    disabled
-                                    readonly
-                                    size="10"
-                                />
-                            </td>
-                        </tr>
-                        <tr v-if="!GpsPosition">
-                            <td><label for="user-lat">Lat</label></td>
-                            <td>
-                                <input
-                                    id="user-lat"
-                                    v-model="userLat"
-                                    type="text"
-                                    size="10"
-                                />
-                            </td>
-                        </tr>
-                        <tr v-if="!GpsPosition">
-                            <td><label for="user-lon">Lon</label></td>
-                            <td>
-                                <input
-                                    id="user-lon"
-                                    v-model="userLon"
-                                    type="text"
-                                    size="10"
-                                />
-                            </td>
-                        </tr>
-                        <tr v-if="!GpsPosition">
-                            <td></td>
-                            <td>
-                                <button
-                                    :disabled="fetchingLocation"
-                                    @click="getLocationFromIp()"
-                                >
-                                    <i
-                                        class="fa-solid fa-location-crosshairs"
-                                        aria-hidden="true"
-                                    ></i>
-                                    {{
-                                        fetchingLocation
-                                            ? "Locating..."
-                                            : "Get from IP"
-                                    }}
-                                </button>
-                            </td>
-                        </tr>
-                        <tr v-if="!GpsPosition && locationError">
-                            <td></td>
-                            <td style="color: #b00">{{ locationError }}</td>
-                        </tr>
-                        <tr v-if="!positionValid">
-                            <td></td>
-                            <td class="hint">
-                                Enter lat/lon to enable fitting
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Earth Field</td>
-                            <td>{{ printEarthField }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="section">
-                <h6>Compasses</h6>
                 <table v-if="liveCompasses.length > 0" class="results">
                     <thead>
                         <tr>
                             <th>Compass</th>
-                            <th>ofsx</th>
-                            <th>ofsy</th>
-                            <th>ofsz</th>
-                            <th>scale</th>
+                            <th>Ofs X</th>
+                            <th>Ofs Y</th>
+                            <th>Ofs Z</th>
+                            <th>Scale</th>
                             <th>Fitness</th>
                             <th colspan="3"></th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr
-                            v-for="index in liveCompasses"
-                            :key="'param' + index"
-                        >
-                            <td>{{ index }}</td>
-                            <td
-                                v-for="(value, column) in shownOffsets(
-                                    compassOffsets[index],
-                                )"
-                                :key="column"
-                            >
-                                {{ value }}
-                            </td>
-                            <td>
-                                {{ fitnessesPreCalibration[index].toFixed(0) }}
-                            </td>
-                            <td class="actions">
-                                <button
-                                    :disabled="processing || !positionValid"
-                                    :title="
-                                        positionValid
-                                            ? ''
-                                            : 'Enter a latitude and longitude first'
-                                    "
-                                    @click="fitWmm(index)"
+                        <template v-for="index in liveCompasses" :key="index">
+                            <tr>
+                                <td>{{ index }}</td>
+                                <td
+                                    v-for="(value, column) in shownOffsets(
+                                        compassOffsets[index],
+                                    )"
+                                    :key="column"
                                 >
-                                    <i
-                                        class="fa-solid"
-                                        :class="
-                                            processing &&
-                                            processingInstance === index
-                                                ? 'fa-spinner fa-spin'
-                                                : 'fa-puzzle-piece'
+                                    {{ value }}
+                                </td>
+                                <td>
+                                    {{
+                                        fitnessesPreCalibration[index].toFixed(
+                                            0,
+                                        )
+                                    }}
+                                </td>
+                                <td class="actions">
+                                    <button
+                                        :disabled="processing || !positionValid"
+                                        :title="
+                                            positionValid
+                                                ? ''
+                                                : 'Enter a latitude and longitude first'
                                         "
-                                        aria-hidden="true"
-                                    ></i>
-                                    Fit
-                                </button>
-                            </td>
-                            <td class="actions">
-                                <button @click="plotOldRaw(index)">
-                                    <i
-                                        class="fa-solid fa-chart-line"
-                                        aria-hidden="true"
-                                    ></i>
-                                    Plot Raw
-                                </button>
-                            </td>
-                            <td class="actions">
-                                <button
-                                    :disabled="!canPlotHeading"
-                                    :title="
-                                        canPlotHeading
-                                            ? ''
-                                            : 'Enter a latitude and longitude first'
-                                    "
-                                    @click="plotOldHeading(index)"
+                                        @click="fitWmm(index)"
+                                    >
+                                        <i
+                                            class="fa-solid"
+                                            :class="
+                                                processing &&
+                                                processingInstance === index
+                                                    ? 'fa-spinner fa-spin'
+                                                    : 'fa-puzzle-piece'
+                                            "
+                                            aria-hidden="true"
+                                        ></i>
+                                        Fit
+                                    </button>
+                                </td>
+                                <td class="actions">
+                                    <button @click="plotOldRaw(index)">
+                                        <i
+                                            class="fa-solid fa-chart-line"
+                                            aria-hidden="true"
+                                        ></i>
+                                        Plot Raw
+                                    </button>
+                                </td>
+                                <td class="actions">
+                                    <button
+                                        :disabled="!canPlotHeading"
+                                        :title="
+                                            canPlotHeading
+                                                ? ''
+                                                : 'Enter a latitude and longitude first'
+                                        "
+                                        @click="plotOldHeading(index)"
+                                    >
+                                        <i
+                                            class="fa-solid fa-arrow-trend-up"
+                                            aria-hidden="true"
+                                        ></i>
+                                        Plot Heading
+                                    </button>
+                                </td>
+                            </tr>
+                            <!-- what the fit found, under what the log has -->
+                            <tr v-if="newCorrections[index]">
+                                <th scope="row">New</th>
+                                <td
+                                    v-for="(value, column) in shownOffsets(
+                                        newCorrections[index],
+                                    )"
+                                    :key="column"
                                 >
-                                    <i
-                                        class="fa-solid fa-arrow-trend-up"
-                                        aria-hidden="true"
-                                    ></i>
-                                    Plot Heading
-                                </button>
-                            </td>
-                        </tr>
+                                    {{ value }}
+                                </td>
+                                <td :class="fitnessClass(index)">
+                                    {{
+                                        fitnessesPostCalibration[index].toFixed(
+                                            0,
+                                        )
+                                    }}
+                                </td>
+                                <td></td>
+                                <td class="actions">
+                                    <button @click="plotRaw(index)">
+                                        <i
+                                            class="fa-solid fa-chart-line"
+                                            aria-hidden="true"
+                                        ></i>
+                                        Plot Raw
+                                    </button>
+                                </td>
+                                <td class="actions">
+                                    <button
+                                        :disabled="!canPlotHeading"
+                                        @click="plotNewHeading(index)"
+                                    >
+                                        <i
+                                            class="fa-solid fa-arrow-trend-up"
+                                            aria-hidden="true"
+                                        ></i>
+                                        Plot Heading
+                                    </button>
+                                </td>
+                            </tr>
+                        </template>
                     </tbody>
                 </table>
                 <i v-else-if="loading" class="fa-solid fa-spinner fa-spin"></i>
@@ -200,10 +183,23 @@
                     offsets are unknown: a fit shows how good it can get, but
                     its offsets cannot be used.
                 </p>
+                <button
+                    v-if="newCorrections.length > 0"
+                    class="download"
+                    :disabled="processing || !hasOffsets"
+                    :title="
+                        hasOffsets
+                            ? ''
+                            : 'The log lacks the current offsets of the compasses'
+                    "
+                    @click="downloadParams()"
+                >
+                    <i class="fa-solid fa-download" aria-hidden="true"></i>
+                    Download Params file
+                </button>
             </div>
             <div v-if="liveCompasses.length >= 2" class="section">
-                <h6>Consistency</h6>
-                <div style="margin-bottom: 6px">
+                <div class="line">
                     <label for="diff-compass-a">Compare</label>
                     <select id="diff-compass-a" v-model.number="diffCompassA">
                         <option
@@ -214,7 +210,7 @@
                             {{ index }}
                         </option>
                     </select>
-                    <label for="diff-compass-b">vs</label>
+                    <label for="diff-compass-b">with</label>
                     <select id="diff-compass-b" v-model.number="diffCompassB">
                         <option
                             v-for="index in liveCompasses"
@@ -224,25 +220,31 @@
                             {{ index }}
                         </option>
                     </select>
+                    <button
+                        :disabled="diffCompassA === diffCompassB"
+                        @click="plotOldHeadingDiff(diffCompassA, diffCompassB)"
+                    >
+                        <i
+                            class="fa-solid fa-chart-area"
+                            aria-hidden="true"
+                        ></i>
+                        Plot heading diff
+                    </button>
+                    <button
+                        v-if="
+                            newCorrections[diffCompassA] &&
+                            newCorrections[diffCompassB]
+                        "
+                        :disabled="diffCompassA === diffCompassB"
+                        @click="plotNewHeadingDiff(diffCompassA, diffCompassB)"
+                    >
+                        <i
+                            class="fa-solid fa-chart-area"
+                            aria-hidden="true"
+                        ></i>
+                        Plot fitted diff
+                    </button>
                 </div>
-                <button
-                    :disabled="diffCompassA === diffCompassB"
-                    @click="plotOldHeadingDiff(diffCompassA, diffCompassB)"
-                >
-                    <i class="fa-solid fa-chart-area" aria-hidden="true"></i>
-                    Plot heading diff (raw)
-                </button>
-                <button
-                    v-if="
-                        newCorrections[diffCompassA] &&
-                        newCorrections[diffCompassB]
-                    "
-                    :disabled="diffCompassA === diffCompassB"
-                    @click="plotNewHeadingDiff(diffCompassA, diffCompassB)"
-                >
-                    <i class="fa-solid fa-chart-area" aria-hidden="true"></i>
-                    Plot heading diff (fitted)
-                </button>
             </div>
             <div v-if="processing" class="section">
                 <h6>Optimizer fitness</h6>
@@ -265,87 +267,6 @@
                     >
                 </div>
             </div>
-            <div v-if="newCorrections.length > 0 || processing" class="section">
-                <h6>New</h6>
-                <table class="results">
-                    <thead>
-                        <tr>
-                            <th>Compass</th>
-                            <th>ofsx</th>
-                            <th>ofsy</th>
-                            <th>ofsz</th>
-                            <th>scale</th>
-                            <th>fitness</th>
-                            <th colspan="2"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr
-                            v-for="(value, index) in newCorrections"
-                            :key="'param' + index"
-                        >
-                            <td>{{ index }}</td>
-                            <td
-                                v-for="(text, column) in shownOffsets(value)"
-                                :key="column"
-                            >
-                                {{ text }}
-                            </td>
-                            <td :class="fitnessClass(index)">
-                                {{
-                                    fitnessesPostCalibration[index]?.toFixed(
-                                        0,
-                                    ) ?? "--"
-                                }}
-                            </td>
-                            <td class="actions">
-                                <button
-                                    v-if="value?.offsets"
-                                    @click="plotRaw(index)"
-                                >
-                                    <i
-                                        class="fa-solid fa-chart-line"
-                                        aria-hidden="true"
-                                    ></i>
-                                    Plot Raw
-                                </button>
-                            </td>
-                            <td class="actions">
-                                <button
-                                    v-if="value?.offsets"
-                                    :disabled="!canPlotHeading"
-                                    @click="plotNewHeading(index)"
-                                >
-                                    <i
-                                        class="fa-solid fa-arrow-trend-up"
-                                        aria-hidden="true"
-                                    ></i>
-                                    Plot Heading
-                                </button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-                <div class="section-footer">
-                    <span v-if="processing"
-                        ><i class="fa-solid fa-spinner fa-spin"></i>
-                        Fitting...</span
-                    >
-                    <button
-                        v-else
-                        :disabled="!hasOffsets"
-                        :title="
-                            hasOffsets
-                                ? ''
-                                : 'The log lacks the current offsets of the compasses'
-                        "
-                        @click="downloadParams()"
-                    >
-                        <i class="fa-solid fa-download" aria-hidden="true"></i>
-                        Download Params file
-                    </button>
-                </div>
-            </div>
         </div>
     </div>
 </template>
@@ -353,6 +274,7 @@
 <script>
 import { store } from "@/shared/stores/index.js";
 import { useWidget, widgetProps } from "@/features/widgets/core/useWidget.js";
+import WidgetBar from "@/features/widgets/core/WidgetBar.vue";
 import { Vector3 } from "@/shared/lib/mavextra/vector3";
 import { Matrix3 } from "@/shared/lib/mavextra/matrix3";
 import { downloadData } from "@/shared/lib/download.js";
@@ -483,6 +405,7 @@ function selectParent(population, probs) {
 }
 export default {
     name: "MagFitTool",
+    components: { WidgetBar },
     props: widgetProps,
     emits: ["close"],
     setup(props, { emit }) {
@@ -490,8 +413,8 @@ export default {
             name: "MagFitTool",
             width: 580,
             height: 680,
-            left: 112,
-            top: 12,
+            left: 200,
+            top: 48,
         });
     },
     data() {
@@ -645,8 +568,8 @@ export default {
         },
         printEarthField() {
             return (
-                `( ${this.earthField.x.toFixed(0)}, ${this.earthField.y.toFixed(0)}, ` +
-                ` ${this.earthField.z.toFixed(0)})`
+                `(${this.earthField.x.toFixed(0)}, ${this.earthField.y.toFixed(0)}, ` +
+                `${this.earthField.z.toFixed(0)})`
             );
         },
         filteredCompassData() {
@@ -1412,80 +1335,65 @@ export default {
 </script>
 
 <style scoped>
-.header {
-    display: flex;
-    align-items: center;
-    margin: 0 0 8px;
-    padding-left: 16px;
-}
-
-h5 {
-    margin: 0;
-    font-size: 14px;
-    letter-spacing: 0.5px;
+.section + .section {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #d2d6dc;
 }
 
 h6 {
     margin: 0 0 6px;
-    padding-bottom: 3px;
-    border-bottom: 1px solid #d2d6dc;
-    font-size: 11px;
-    letter-spacing: 0.5px;
-    color: #2e3f54;
-}
-
-div.section {
-    border: 1px solid #d2d6dc;
-    border-radius: 4px;
-    width: fit-content;
-    max-width: 100%;
-    padding: 8px 10px;
-    margin-bottom: 8px;
-    box-sizing: border-box;
-    background: rgb(255 255 255 / 45%);
-}
-
-label {
-    display: block;
-    padding: 6px;
-}
-
-.fa-spinner {
-    margin: 8px;
-}
-
-table {
-    border-collapse: collapse;
-}
-
-th,
-td {
-    white-space: nowrap;
-}
-
-td {
-    padding: 2px;
-    padding-left: 6px;
-}
-
-table.results th,
-table.results td {
-    padding: 3px 8px;
-    text-align: right;
-}
-
-table.results th {
-    border-bottom: 1px solid #d2d6dc;
+    font-size: inherit;
     font-weight: 700;
     color: #4b5563;
 }
 
-table.results th:first-child,
-table.results td:first-child {
+/* what belongs together, in one line */
+.line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 1.75rem;
+}
+
+.line .field {
+    margin-left: 16px;
+}
+
+label {
+    font-weight: 700;
+}
+
+.section > .fa-spinner {
+    margin: 8px;
+}
+
+.results {
+    border-collapse: collapse;
+}
+
+.results th,
+.results td {
+    padding: 3px 8px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.results th {
+    font-weight: 700;
+    color: #4b5563;
+}
+
+.results thead th {
+    border-bottom: 1px solid #d2d6dc;
+}
+
+.results th:first-child,
+.results td:first-child {
     text-align: center;
 }
 
-table.results td.actions {
+.results td.actions {
     text-align: center;
     padding: 2px 3px;
 }
@@ -1500,8 +1408,16 @@ table.results td.actions {
     font-weight: 700;
 }
 
-.section-footer {
+.download {
     margin-top: 6px;
+}
+
+/* a sentence wraps at the width of what is above, instead of widening the window */
+.hint,
+.failure {
+    width: 0;
+    min-width: 100%;
+    margin: 6px 0 0;
 }
 
 .hint {
@@ -1509,12 +1425,8 @@ table.results td.actions {
     font-style: italic;
 }
 
-/* a sentence wraps at the width of what is above, instead of widening the window */
-p.hint {
-    width: 0;
-    min-width: 100%;
-    margin: 6px 0 0;
-    text-transform: none;
+.failure {
+    color: #a3120a;
 }
 
 .fitness-chart {

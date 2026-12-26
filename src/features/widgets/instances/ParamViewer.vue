@@ -9,14 +9,8 @@
             left: left + 'px',
         }"
     >
-        <span class="uav-widget__move"></span>
+        <WidgetBar name="Parameters" icon="fa-sliders" @close="close()" />
         <span class="uav-widget__resize"></span>
-        <button
-            type="button"
-            class="uav-widget__close"
-            aria-label="Close"
-            @click="close()"
-        ></button>
         <div class="uav-widget__content">
             <div class="filter-row">
                 <input
@@ -43,7 +37,7 @@
             <table class="uav-widget__table">
                 <thead>
                     <tr>
-                        <th>Param</th>
+                        <th>Parameter</th>
                         <th>Value</th>
                         <th v-if="haveDefaults">Default</th>
                     </tr>
@@ -76,18 +70,20 @@
 <script>
 import { store } from "@/shared/stores/index.js";
 import { useWidget, widgetProps } from "@/features/widgets/core/useWidget.js";
+import WidgetBar from "@/features/widgets/core/WidgetBar.vue";
 import { downloadData } from "@/shared/lib/download.js";
 
 export default {
     name: "ParamViewer",
+    components: { WidgetBar },
     props: widgetProps,
     emits: ["close"],
     setup(props, { emit }) {
         return useWidget(props, emit, {
             name: "ParamViewer",
-            width: 300,
-            height: 215,
-            left: 108,
+            width: 330,
+            height: 300,
+            left: 200,
             top: 256,
         });
     },

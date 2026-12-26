@@ -9,24 +9,27 @@
             left: left + 'px',
         }"
     >
-        <span class="uav-widget__move"></span>
+        <WidgetBar name="Sensors" icon="fa-microchip" @close="close()" />
         <span class="uav-widget__resize"></span>
-        <button
-            type="button"
-            class="uav-widget__close"
-            aria-label="Close"
-            @click="close()"
-        ></button>
         <div class="uav-widget__content">
-            <ul>
-                <li v-for="device in devices" :key="device.param">
-                    {{ device.param }}:
-                    <span class="uav-widget__value">
-                        {{ device.deviceName }}({{ toHex(device.address) }}) @
-                        {{ device.busType }}({{ device.bus }})
-                    </span>
-                </li>
-            </ul>
+            <table class="uav-widget__table">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Sensor</th>
+                        <th>Address</th>
+                        <th>Bus</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="device in devices" :key="device.param">
+                        <td>{{ device.param }}</td>
+                        <td>{{ device.deviceName }}</td>
+                        <td>{{ toHex(device.address) }}</td>
+                        <td>{{ device.busType }} {{ device.bus }}</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </template>
@@ -34,6 +37,7 @@
 <script>
 import { store } from "@/shared/stores/index.js";
 import { useWidget, widgetProps } from "@/features/widgets/core/useWidget.js";
+import WidgetBar from "@/features/widgets/core/WidgetBar.vue";
 
 const busTypes = {
     1: "I2C",
@@ -151,15 +155,16 @@ function deviceName(param, busType, devtype) {
 
 export default {
     name: "DeviceIDViewer",
+    components: { WidgetBar },
     props: widgetProps,
     emits: ["close"],
     setup(props, { emit }) {
         return useWidget(props, emit, {
             name: "DeviceIDViewer",
-            width: 300,
-            height: 215,
-            left: 448,
-            top: 0,
+            width: 400,
+            height: 196,
+            left: 542,
+            top: 48,
         });
     },
     data() {
@@ -215,7 +220,3 @@ export default {
     },
 };
 </script>
-
-<style scoped>
-/* Nothing widget-specific yet — all shell rules live in src/features/widgets/core/widget.css */
-</style>

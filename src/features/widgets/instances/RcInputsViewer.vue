@@ -116,7 +116,7 @@ export default {
             name: "RcInputsViewer",
             width: 450,
             height: 195,
-            left: 108,
+            left: 200,
             top: 48,
         });
     },

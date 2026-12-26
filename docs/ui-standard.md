@@ -22,7 +22,6 @@ Every button of the sidebar, Plot and 3D included, has the icon in a 44px square
 | All controls (buttons, inputs, selects, swatches, toggles) | 4px             |
 | Widget shells (.uav-widget)                                | 5px (unchanged) |
 | Panels over the 3D view, and its error messages            | 5px             |
-| Inner corner of the widgets' handles                       | 4px             |
 | Swatch chips, checkboxes                                   | 2px             |
 
 No pills. The only exceptions are the two instruments, below.
@@ -36,12 +35,12 @@ Sidebar (surface #22272f; its header, section bars and footer #1a1e24):
 | Buttons, selects, axis toggles, color swatches | #1a1e24    | #fff    |
 | Text inputs                                    | #fff       | #141924 |
 
-Widgets (light surface rgb(253 254 255 / 85.6%)):
+Widgets (light surface rgb(253 254 255 / 96%)):
 
 | Element              | Background | Text    |
 | -------------------- | ---------- | ------- |
 | Buttons              | #1a1e24    | #fff    |
-| Move, resize, close  | #263547    | #fff    |
+| Title bar            | #1a1e24    | #fff    |
 | Text inputs, selects | #fff       | #141924 |
 
 3D view (panels rgb(26 30 36 / 80%) over the map, with the border of the buttons):
@@ -54,7 +53,7 @@ Widgets (light surface rgb(253 254 255 / 85.6%)):
 
 The controls in the panels have the sizes of the widget tier. The toolbar's buttons keep Cesium's 32px square, 5px apart. The help, the imagery and the settings open in the same place, under the toolbar at the right, one at a time; the scene modes open to the left of their button. All of them fade in and out in 0.2s ease, without moving.
 
-Inputs are the one place the user types into, so they are white everywhere. Buttons look the same everywhere: #1a1e24 with a thin border. The move, resize and close handles of the widgets are not buttons with text and keep their own navy.
+Inputs are the one place the user types into, so they are white everywhere. Buttons look the same everywhere: #1a1e24 with a thin border. The close button of a widget is part of its title bar, without a border, and the resize corner is only an icon, `#4b5563`.
 
 ## Borders
 
@@ -84,11 +83,9 @@ The amber `#d47f00` (plane icon in Sidebar.vue) is the single accent for focus, 
 |                 | Background change                                     | Timing     |
 | --------------- | ----------------------------------------------------- | ---------- |
 | Buttons         | #1a1e24 to color-mix(in srgb, #1a1e24 92%, white)     | 0.15s ease |
-| Widget handles  | #263547 to #3a4f6b                                    | 0.15s ease |
+| Widget's close  | none to #252b33                                       | 0.15s ease |
 | Selects, inputs | border-color to #a0a8b8                               | 0.15s ease |
 | Rows, trashes   | none to rgb(255 255 255 / 6%), rgb(255 255 255 / 12%) | 0.15s ease |
-
-Use the existing `#3a4f6b` from widget.css. Do not invent a second lighter navy.
 
 ## Active / pressed
 
@@ -128,6 +125,7 @@ the others. What the search opens and closes shows at once, without an animation
 ## Typography
 
 - Family: inherit everywhere. Monospace only in ExpressionEditor.
+- No uppercase, except in the two instruments.
 - Buttons: normal weight and case, no letter-spacing.
 
 ## Carets / collapse indicators
@@ -199,6 +197,16 @@ legend under it, never over the data. The legend and the overview go from edge t
   previous label, which lists them on hover, and a zoom separates them.
 - Overview: the whole log on `#f8f8f8`, what is not on screen under black at 40%. Its handles are
   12px wide with 4px radius, the color of the buttons, and two lines.
+
+## Tool windows
+
+- Title bar (`WidgetBar.vue`): 28px, the tool's icon (`#a0a8b8`) and its name in the sidebar, 12px
+  at weight 700, and the X at its right. The window moves by the bar.
+- Content: 11px in normal case. Only headers, the first column of a table and short labels are bold.
+- A table with a name in each row has a header with what each column is.
+- Parts of a window (Mag Fit) have a `1px solid #d2d6dc` line between them, not a box each. What goes
+  together takes one line, and a title that repeats the header of its table is left out.
+- They open 200px from the sidebar or more, clear of "Color by", and under the 3D view's toolbar.
 
 ## Progress
 
@@ -283,7 +291,7 @@ controls. Each has its own colors; the moving parts and the buttons are alike:
 The RC inputs also hold the radio mode: one button that changes it, like the axis
 buttons of the plots, `#00241b` with white text.
 
-Every other tool window uses the common shell.
+Every other tool window uses the common shell, with its title bar.
 
 ## Implementation map
 
@@ -303,5 +311,6 @@ Both tiers:
 Widget tier — declared once, shared:
 
 - `features/widgets/core/widget.css` — `.uav-widget button`, `.uav-widget input[type="text"]`, `.uav-widget select`
+- `features/widgets/core/WidgetBar.vue` — the title bar and its close button
 - `features/widgets/core/widget.css` — `.uav-widget--instrument`: surface, border and handles of the two instruments
 - Per-widget `<style scoped>` blocks must not override height, padding, radius, background or colour, and no component has focus styles. Strip them when found; the shared rule wins.

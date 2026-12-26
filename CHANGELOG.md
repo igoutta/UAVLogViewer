@@ -186,12 +186,16 @@ The work is split in two:
 
 - Device IDs names the compasses on the CAN bus and of external AHRS. It showed the name of
   an old chip.
-- The tool windows share one design: handles, close button, scrollbars and
-  controls. The attitude indicator and the RC inputs have their own, as
-  instruments. The RC inputs can be closed.
+- The tool windows share one design: a bar with the name, which moves the window, the
+  close button, scrollbars and controls. The attitude indicator and the RC inputs have
+  their own, as instruments. The RC inputs can be closed.
 - Closing the plots no longer stops the attitude, radio, message and EKF windows
   from following the time.
-- The tool windows open to the right of the sidebar, whatever its width.
+- The tool windows open to the right of the sidebar, and no longer over "Color by" in the
+  3D view. They are less transparent, and their text is not in capitals.
+- Sensors is a table: the parameter, the sensor, its address and its bus.
+- Mag Fit takes half the space: the position and the comparison of two compasses are a line
+  each, and what a fit finds shows in the same table, under the values of the log.
 - Open, beside the file's name, loads another log without reloading the page. The tool
   windows stay open, with the new log. It warns before losing plots, and so does the
   browser when you close or reload the page.
@@ -238,8 +242,7 @@ The work is split in two:
 - The message window has all the messages from the start; it was empty until the
   time moved.
 - The 3D clock has no button for the present time: it never worked with a log.
-- The tool windows have the close button in the corner, clear of the scrollbar, and
-  their buttons look like the sidebar's.
+- The buttons of the tool windows look like the sidebar's.
 - The messages have a color for the time and, in telemetry logs, one for each
   level: error, warning, notice, info and debug. They no longer end in boxes.
 - The tables of the parameters and the EKF set their header apart from the rows.

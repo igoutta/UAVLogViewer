@@ -1,20 +1,16 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { eventHub } from "@/shared/lib/eventHub.js";
 
-// The floating tool windows (div#pane<name>): moved by dragging their top-left corner or handle, resized by
-// dragging their bottom-right one, closed with a "close" event. Widgets that list parameters call
+// The floating tool windows (div#pane<name>): moved by dragging their title or, the instruments, their
+// handle; resized by dragging their bottom-right corner, closed with a "close" event. Widgets that list parameters call
 // dependOnParams() in a computed, which then runs again on "paramsUpdated" (the parameters are not
 // reactive).
 export const widgetProps = {
     resizeable: { type: Boolean, default: true },
 };
 
-// Corner hit zones, as multiples of --uav-handle-size (the painted
-// handle size, defined in widget.css). At the current 20px both come
-// out to 30px — larger than the painted handle so a trackpad or finger
-// can grab the corner without precision aiming.
-// If the CSS var grows, the hit zones follow.
-const MOVE_HIT_MULTIPLIER = 1.5;
+// The corner that resizes is larger than its painted handle (--uav-handle-size, in widget.css), so a
+// trackpad or finger can grab it without precision aiming
 const RESIZE_HIT_MULTIPLIER = 1.5;
 const DEFAULT_HANDLE_SIZE = 20;
 
@@ -57,8 +53,7 @@ export function useWidget(props, emit, { name, width, height, left, top }) {
     const paramsVersion = ref(0);
     const divName = `pane${name}`;
 
-    // Hit zones for this widget, resolved from CSS at mount.
-    let moveHit = DEFAULT_HANDLE_SIZE * MOVE_HIT_MULTIPLIER;
+    // resolved from CSS at mount
     let resizeHit = DEFAULT_HANDLE_SIZE * RESIZE_HIT_MULTIPLIER;
 
     const onPointerDown = (event) => {
@@ -73,9 +68,7 @@ export function useWidget(props, emit, { name, width, height, left, top }) {
         // the pointer's distance from the bottom-right corner
         const x = l + w - pageX;
         const y = t + h - pageY;
-        // the instruments have their handle inside, not in the corner
-        const onHandle = event.target.closest(".uav-widget__move") !== null;
-        if (onHandle || (x > w - moveHit && y > h - moveHit)) {
+        if (event.target.closest(".uav-widget__title, .uav-widget__move")) {
             track((px, py) => {
                 box.top.value = Math.max(
                     0,
@@ -115,7 +108,6 @@ export function useWidget(props, emit, { name, width, height, left, top }) {
             Number.parseFloat(
                 getComputedStyle(pane).getPropertyValue("--uav-handle-size"),
             ) || DEFAULT_HANDLE_SIZE;
-        moveHit = handleSize * MOVE_HIT_MULTIPLIER;
         resizeHit = handleSize * RESIZE_HIT_MULTIPLIER;
 
         pane.addEventListener("mousedown", onPointerDown);

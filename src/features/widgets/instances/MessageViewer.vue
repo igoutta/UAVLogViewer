@@ -9,14 +9,8 @@
             left: left + 'px',
         }"
     >
-        <span class="uav-widget__move"></span>
+        <WidgetBar name="Messages" icon="fa-comment" @close="close()" />
         <span class="uav-widget__resize"></span>
-        <button
-            type="button"
-            class="uav-widget__close"
-            aria-label="Close"
-            @click="close()"
-        ></button>
         <div class="uav-widget__content">
             <ul>
                 <li
@@ -36,6 +30,7 @@
 <script>
 import { store } from "@/shared/stores/index.js";
 import { useWidget, widgetProps } from "@/features/widgets/core/useWidget.js";
+import WidgetBar from "@/features/widgets/core/WidgetBar.vue";
 
 // MAVLink's MAV_SEVERITY, from 0 to 7, with the class that colors it
 const LEVELS = [
@@ -55,15 +50,16 @@ const untilNow = (time) =>
 
 export default {
     name: "MessageViewer",
+    components: { WidgetBar },
     props: widgetProps,
     emits: ["close"],
     setup(props, { emit }) {
         return useWidget(props, emit, {
             name: "MessageViewer",
-            width: 220,
-            height: 215,
-            left: 12,
-            top: 0,
+            width: 420,
+            height: 300,
+            left: 542,
+            top: 256,
         });
     },
     data() {

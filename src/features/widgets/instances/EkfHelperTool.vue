@@ -9,14 +9,8 @@
             left: left + 'px',
         }"
     >
-        <span class="uav-widget__move"></span>
+        <WidgetBar name="EKF Helper" icon="fa-heart-pulse" @close="close()" />
         <span class="uav-widget__resize"></span>
-        <button
-            type="button"
-            class="uav-widget__close"
-            aria-label="Close"
-            @click="close()"
-        ></button>
         <div class="uav-widget__content">
             <div class="light summary" :class="summary.status">
                 <i :class="icons[summary.status]" aria-hidden="true"></i>
@@ -81,6 +75,7 @@
 <script>
 import { store } from "@/shared/stores/index.js";
 import { useWidget, widgetProps } from "@/features/widgets/core/useWidget.js";
+import WidgetBar from "@/features/widgets/core/WidgetBar.vue";
 import Collapse from "@/shared/ui/Collapse.vue";
 
 // The EKF solution status bits, bit 0 first (nav_filter_status in ArduPilot): the name, the value it
@@ -147,7 +142,7 @@ const withLights = (groups, flags) =>
 
 export default {
     name: "EkfHelperViewer",
-    components: { Collapse },
+    components: { Collapse, WidgetBar },
     props: widgetProps,
     emits: ["close"],
     setup(props, { emit }) {
@@ -155,8 +150,8 @@ export default {
             name: "EkfHelperViewer",
             width: 440,
             height: null, // as tall as its content, until it is resized
-            left: 12,
-            top: 0,
+            left: 264,
+            top: 112,
         });
     },
     data() {
@@ -270,14 +265,6 @@ export default {
 </script>
 
 <style scoped>
-/* All shell rules, handles, close button, and content layout come
-   from src/features/widgets/core/widget.css. */
-
-/* the handles' height at the bottom too, for when the window is as tall as its content */
-.uav-widget__content {
-    margin-bottom: var(--uav-handle-size);
-}
-
 .advanced {
     margin-top: 0.625rem;
 }
