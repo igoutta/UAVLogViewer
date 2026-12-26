@@ -5,6 +5,7 @@ import { resetLogState, store } from "@/shared/stores/index.js";
 
 test("another log starts without anything of the previous one", () => {
     const close = vi.fn();
+    globalThis.params = { BATT_CAPACITY: 3300 };
     Object.assign(store, {
         processDone: true,
         plotOn: true,
@@ -33,6 +34,7 @@ test("another log starts without anything of the previous one", () => {
         showParams: true,
     });
     expect(Object.keys(store.messages)).toEqual([]);
+    expect(globalThis.params).toEqual({});
     store.showParams = false;
 });
 

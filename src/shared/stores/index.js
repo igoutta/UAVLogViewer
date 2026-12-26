@@ -202,6 +202,8 @@ export function resetLogState() {
         // the mode color palette is sized for the log's flight modes
         cssColors: [],
     });
+    // what getParam() reads in the plots
+    globalThis.params = {};
     // params is not reactive: widgets that list it recompute on this event, and would otherwise
     // keep rendering the previous log's parameters from a cache
     eventHub.$emit("paramsUpdated");

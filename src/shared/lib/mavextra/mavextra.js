@@ -14,6 +14,9 @@ globalThis.kmh = function (mps) {
     return mps * 3.6;
 };
 
+// The log's parameters (ParamSeeker): none until it has some
+globalThis.params ??= {};
+
 globalThis.getParam = function (name, default_) {
     if (!(name in globalThis.params)) {
         return default_;
@@ -21,35 +24,35 @@ globalThis.getParam = function (name, default_) {
     return globalThis.params[name];
 };
 
-// calculate barometric altitude (as pymavlink: the ground values default to the parameters)
+// The pressure (Pa) and temperature (°C) of the ground for the altitudes: the values given, or the
+// parameters. pymavlink only knows the old names, which ArduPilot no longer has.
+function groundValues(pressure, temperature) {
+    const { params } = globalThis;
+    return {
+        pressure: pressure ?? params.GND_ABS_PRESS ?? params.BARO1_GND_PRESS,
+        temperature:
+            temperature ?? params.GND_TEMP ?? params.BARO_GND_TEMP ?? 0,
+    };
+}
+
+// calculate barometric altitude
 globalThis.altitude = function (SCALED_PRESSURE, groundPressure, groundTemp) {
-    if (groundPressure === undefined) {
-        if (!("GND_ABS_PRESS" in globalThis.params)) {
-            return 0;
-        }
-        groundPressure = globalThis.params.GND_ABS_PRESS;
+    const ground = groundValues(groundPressure, groundTemp);
+    if (ground.pressure === undefined) {
+        return 0;
     }
-    if (groundTemp === undefined) {
-        groundTemp = globalThis.getParam("GND_TEMP", 0);
-    }
-    const scaling = groundPressure / (SCALED_PRESSURE.press_abs * 100);
-    const temp = groundTemp + 273.15;
+    const scaling = ground.pressure / (SCALED_PRESSURE.press_abs * 100);
+    const temp = ground.temperature + 273.15;
     return Math.log(scaling) * temp * 29271.267 * 0.001;
 };
 
 globalThis.altitude2 = function (SCALED_PRESSURE, groundPressure, groundTemp) {
-    // calculate barometric altitude'
-    if (groundPressure == null) {
-        if (!("GND_ABS_PRESS" in globalThis.params)) {
-            return 0;
-        }
-        groundPressure = globalThis.getParam("GND_ABS_PRESS", 1);
+    const ground = groundValues(groundPressure, groundTemp);
+    if (ground.pressure === undefined) {
+        return 0;
     }
-    if (groundTemp == null) {
-        groundTemp = globalThis.getParam("GND_TEMP", 0);
-    }
-    const scaling = (SCALED_PRESSURE.press_abs * 100) / groundPressure;
-    const temp = groundTemp + 273.15;
+    const scaling = (SCALED_PRESSURE.press_abs * 100) / ground.pressure;
+    const temp = ground.temperature + 273.15;
     return 153.8462 * temp * (1 - Math.exp(0.190259 * Math.log(scaling)));
 };
 
@@ -764,8 +767,8 @@ globalThis.expected_earth_field = function (GPS) {
     let gpsStatus, lat, lon, magEf;
     if (GPS.fix_type === undefined) {
         gpsStatus = GPS.Status;
-        lat = GPS.Lat;
-        lon = GPS.Lng;
+        lat = GPS.Lat * 1e-7;
+        lon = GPS.Lng * 1e-7;
     } else {
         gpsStatus = GPS.fix_type;
         lat = GPS.lat * 1e-7;
@@ -858,12 +861,16 @@ globalThis.earth_field_error = function (GPS, NKF2) {
     );
 };
 
-// latitude and longitude in degrees and altitude in metres of a position message
+// latitude and longitude in degrees and altitude in metres of a position message. Those of DataFlash,
+// GPS_RAW_INT and GPS2_RAW hold degrees * 1e7; the MAVLink parser converts GLOBAL_POSITION_INT.
 function latLonAlt(message) {
     if (message.Lat !== undefined) {
-        return [message.Lat, message.Lng ?? message.Lon, message.Alt];
+        return [
+            message.Lat * 1e-7,
+            (message.Lng ?? message.Lon) * 1e-7,
+            message.Alt,
+        ];
     }
-    // GPS_RAW_INT and GPS2_RAW hold degrees * 1e7
     const scale = message.cog === undefined ? 1 : 1e-7;
     return [
         message.lat * scale,

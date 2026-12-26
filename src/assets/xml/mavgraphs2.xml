@@ -7,7 +7,7 @@
 
  <graph name='Sensors/Lidar/Rangefinder vs Baro'>
   <description></description>
-  <expression>RANGEFINDER.distance GLOBAL_POSITION_INT.relative_alt*0.001</expression>
+  <expression>RANGEFINDER.distance GLOBAL_POSITION_INT.relative_alt</expression>
  </graph>
 
  <graph name='Board/Power'>
@@ -247,7 +247,7 @@
 
  <graph name='OBC/Link Status'>
   <description></description>
-  <expression>link_up(GPS_RAW_INT,0) link_up(GPS_RAW_INT,1) link_up(GPS_RAW_INT,2) link_up(GPS_RAW_INT,3) GLOBAL_POSITION_INT.relative_alt*0.001:2</expression>
+  <expression>link_up(GPS_RAW_INT,0) link_up(GPS_RAW_INT,1) link_up(GPS_RAW_INT,2) link_up(GPS_RAW_INT,3) GLOBAL_POSITION_INT.relative_alt:2</expression>
  </graph>
 
  <graph name='Link/Heartbeat-outages'>

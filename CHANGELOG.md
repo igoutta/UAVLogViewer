@@ -26,6 +26,14 @@ The work is split in two:
   `expected_mag_yaw`, `earth_field_error`, `distance_two`, `distance_home`,
   `diff`, `sim_body_rates`, and `delta` with a time. `getParam()`, `ln`,
   `arcsin`, `arccos` and `arctan` work too.
+- DataFlash logs: the functions that use a position (`expected_mag`, `mag_yaw`,
+  `earth_field_error`, `distance_home`...) work, and so do their presets. They took the
+  coordinates for degrees, and the log has them multiplied by 10,000,000.
+- Presets: the altitude from the pressure in a tlog works with the parameters of today's
+  ArduPilot, for each barometer (it was a line at 0), and the relative altitude next to the
+  rangefinder is in meters (it was divided by 1,000 twice).
+- `getParam()` no longer reads the parameters of the log opened before, nor fails in a
+  log without parameters, as DJI's.
 - MAVExplorer's `value{condition}` plots only the samples that meet the
   condition.
 - One expression with an error no longer blocks the others: it shows its error

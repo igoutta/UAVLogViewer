@@ -3,7 +3,7 @@ import "@/shared/lib/mavextra/mymavextra";
 
 // Expected values computed with pymavlink 2.4.50 (mavextra.py) from the same samples; the
 // magnetic ones with this app's field tables, which are older than pymavlink's
-const GPS = { Status: 3, Lat: -35.3632621, Lng: 149.1652374, Alt: 584 };
+const GPS = { Status: 3, Lat: -353632621, Lng: 1491652374, Alt: 584 };
 const GPS_RAW_INT = { fix_type: 3, lat: -353632621, lon: 1491652374, cog: 0 };
 const ATT = { Roll: 5, Pitch: -3, Yaw: 80 };
 const MAG = { MagX: 120, MagY: -230, MagZ: -480 };
@@ -40,12 +40,16 @@ test("earth field error, also after a log from another place", () => {
         vector(17.23543, -2.25255, 28.4683),
     );
     globalThis.resetFilterState();
-    const other = globalThis.expected_earth_field({ ...GPS, Lat: 0, Lng: -78 });
+    const other = globalThis.expected_earth_field({
+        ...GPS,
+        Lat: 0,
+        Lng: -78e7,
+    });
     expect(other.z).toBeGreaterThan(0);
 });
 
 test("distances", () => {
-    const other = { Status: 3, Lat: -35.36, Lng: 149.17, Alt: 604 };
+    const other = { Status: 3, Lat: -353600000, Lng: 1491700000, Alt: 604 };
     expect(globalThis.distance_two(GPS, other)).toBeCloseTo(563.99567, 3);
     expect(globalThis.distance_two(GPS, other, false)).toBeCloseTo(
         Math.hypot(563.99567, 20),
@@ -56,6 +60,20 @@ test("distances", () => {
     expect(globalThis.distance_home(noFix)).toBe(0);
     expect(globalThis.distance_home(GPS_RAW_INT)).toBe(0);
     expect(globalThis.distance_home(away)).toBeCloseTo(563.99567, 3);
+});
+
+test("barometric altitude, over the ground of the parameters", () => {
+    const pressure = { press_abs: 1000 };
+    // the old names, as in pymavlink, and those of now
+    globalThis.params = { GND_ABS_PRESS: 101325, GND_TEMP: 25 };
+    expect(globalThis.altitude(pressure)).toBeCloseTo(114.8762, 3);
+    expect(globalThis.altitude2(pressure)).toBeCloseTo(114.7301, 3);
+    globalThis.params = { BARO1_GND_PRESS: 101325, BARO_GND_TEMP: 25 };
+    expect(globalThis.altitude(pressure)).toBeCloseTo(114.8762, 3);
+    // the second barometer has its own ground
+    expect(globalThis.altitude(pressure, 100000)).toBeCloseTo(0);
+    globalThis.params = {};
+    expect(globalThis.altitude(pressure)).toBe(0);
 });
 
 test("diff and delta", () => {

@@ -148,14 +148,14 @@
 
   <graph name='Sensors/Barometer/Barometer(2)'>
     <description>Barometric Altitude</description>
-    <expression>altitude(SCALED_PRESSURE2) SCALED_PRESSURE2.temperature*0.01:2</expression>
+    <expression>altitude(SCALED_PRESSURE2,getParam("BARO2_GND_PRESS")) SCALED_PRESSURE2.temperature*0.01:2</expression>
     <expression>BARO[1].Alt BARO[1].Temp:2</expression>
     <expression>BAR2.Alt BAR2.Temp:2</expression>
   </graph>
 
   <graph name='Sensors/Barometer/Barometer(3)'>
     <description>Barometric Altitude</description>
-    <expression>altitude(SCALED_PRESSURE3) SCALED_PRESSURE3.temperature*0.01:2</expression>
+    <expression>altitude(SCALED_PRESSURE3,getParam("BARO3_GND_PRESS")) SCALED_PRESSURE3.temperature*0.01:2</expression>
     <expression>BARO[2].Alt BARO[2].Temp:2</expression>
     <expression>BAR3.Alt BAR3.Temp:2</expression>
   </graph>
@@ -164,12 +164,12 @@
     <description>Barometer Comparison</description>
     <expression>
       altitude(SCALED_PRESSURE) SCALED_PRESSURE.temperature*0.01:2
-      altitude(SCALED_PRESSURE2) SCALED_PRESSURE2.temperature*0.01:2
-      altitude(SCALED_PRESSURE3) SCALED_PRESSURE3.temperature*0.01:2
+      altitude(SCALED_PRESSURE2,getParam("BARO2_GND_PRESS")) SCALED_PRESSURE2.temperature*0.01:2
+      altitude(SCALED_PRESSURE3,getParam("BARO3_GND_PRESS")) SCALED_PRESSURE3.temperature*0.01:2
     </expression>
     <expression>
       altitude(SCALED_PRESSURE) SCALED_PRESSURE.temperature*0.01:2
-      altitude(SCALED_PRESSURE2) SCALED_PRESSURE2.temperature*0.01:2
+      altitude(SCALED_PRESSURE2,getParam("BARO2_GND_PRESS")) SCALED_PRESSURE2.temperature*0.01:2
     </expression>
     <expression>
       BARO[0].Alt BARO[0].Temp:2
