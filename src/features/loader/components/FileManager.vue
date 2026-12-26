@@ -12,36 +12,73 @@
                 <i class="fa-solid fa-folder-open" aria-hidden="true"></i>Open
             </button>
         </div>
-        <span
-            v-else-if="loading"
-            class="filename loading"
-            :title="state.file"
-            >{{ state.file }}</span
-        >
-        <template v-else>
-            <button
-                id="drop_zone"
-                type="button"
-                @click="browse"
-                @dragover.prevent
-                @drop="onDrop"
-            >
-                <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
-                <span>
-                    Drop a <strong>.bin</strong>, <strong>.tlog</strong> or DJI
-                    <strong>.txt</strong> log here, or click to browse
-                </span>
-            </button>
-            <div class="menu-grid centered">
-                <button
-                    type="button"
-                    class="menu-item"
-                    @click="onLoadSample('sample')"
+        <!-- over the views' place, where Layout.vue keeps it -->
+        <Teleport v-else defer to="#start-page">
+            <div class="start-page">
+                <VProgress
+                    v-if="loading"
+                    :task="
+                        uploadpercentage > -1 ? 'Transferring' : 'Processing'
+                    "
+                    :percent="
+                        uploadpercentage > -1
+                            ? uploadpercentage
+                            : state.processPercentage
+                    "
+                />
+                <span v-if="loading" class="filename">{{ state.file }}</span>
+                <template v-else>
+                    <button
+                        id="drop_zone"
+                        type="button"
+                        :class="{ over: dragging }"
+                        @click="browse"
+                    >
+                        <i
+                            class="fa-solid fa-file-arrow-up"
+                            aria-hidden="true"
+                        ></i>
+                        <span>
+                            Drop a <strong>.bin</strong>,
+                            <strong>.tlog</strong> or DJI
+                            <strong>.txt</strong> log anywhere, or click to
+                            browse
+                        </span>
+                        <small
+                            >The log stays on this computer: it is not
+                            uploaded</small
+                        >
+                    </button>
+                    <button
+                        type="button"
+                        class="menu-item"
+                        @click="onLoadSample('sample')"
+                    >
+                        <i class="fa-solid fa-file-waveform"></i>Open Sample
+                    </button>
+                </template>
+                <p
+                    v-if="state.processStatus"
+                    class="error error-text"
+                    role="alert"
                 >
-                    <i class="fa-solid fa-file-waveform"></i>Open Sample
-                </button>
+                    <i
+                        class="fa-solid fa-circle-exclamation"
+                        aria-hidden="true"
+                    ></i>
+                    <span>{{ state.processStatus }}</span>
+                </p>
             </div>
-        </template>
+        </Teleport>
+        <!-- over the whole page: the sidebar's own elements stay under the views -->
+        <Teleport defer to="#app">
+            <Transition name="fade">
+                <div v-if="dragging && state.processDone" class="drop-veil">
+                    <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+                    Drop the log to open it
+                </div>
+            </Transition>
+        </Teleport>
         <div v-if="url" class="menu-grid centered">
             <button type="button" class="menu-item" @click="share">
                 <i class="fa-solid fa-share-nodes"></i
@@ -61,26 +98,26 @@
             aria-hidden="true"
             @change="onChange"
         />
-        <VProgress
-            v-if="uploadpercentage > -1"
-            task="Transferring"
-            :percent="uploadpercentage"
-        />
-        <VProgress
-            v-else-if="loading"
-            task="Processing"
-            :percent="state.processPercentage"
-        />
-        <p v-if="state.processStatus" class="error error-text" role="alert">
-            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-            <span>{{ state.processStatus }}</span>
-        </p>
+        <template v-if="state.processDone">
+            <VProgress
+                v-if="uploadpercentage > -1"
+                task="Transferring"
+                :percent="uploadpercentage"
+            />
+            <p v-if="state.processStatus" class="error error-text" role="alert">
+                <i
+                    class="fa-solid fa-circle-exclamation"
+                    aria-hidden="true"
+                ></i>
+                <span>{{ state.processStatus }}</span>
+            </p>
+        </template>
         <Modal
             :show="askingToReplace"
             title="Open another log?"
             ok-text="Open"
             @ok="replace"
-            @cancel="askingToReplace = false"
+            @cancel="cancelReplace"
         >
             The plots of this log will be lost. To keep them, cancel and save
             them as a preset.
@@ -161,6 +198,10 @@ export default {
             file: null,
             uploadStarted: false,
             askingToReplace: false,
+            // a log over the page, about to be dropped
+            dragging: false,
+            // the dropped log, while it asks before replacing the open one
+            dropped: null,
         };
     },
     computed: {
@@ -177,6 +218,9 @@ export default {
         forwardWorkerRequests(this.$eventHub);
     },
     mounted() {
+        window.addEventListener("dragover", this.onDragOver);
+        window.addEventListener("dragleave", this.onDragLeave);
+        window.addEventListener("drop", this.onDrop);
         worker.onmessage = (event) => {
             if (parseProgress) {
                 this.state.processPercentage = parseProgress(event.data);
@@ -190,6 +234,11 @@ export default {
             urlFileLoaded = true;
             this.onLoadSample(decodeURIComponent(url));
         }
+    },
+    beforeUnmount() {
+        window.removeEventListener("dragover", this.onDragOver);
+        window.removeEventListener("dragleave", this.onDragLeave);
+        window.removeEventListener("drop", this.onDrop);
     },
     methods: {
         // what to do with each message of the worker, by the key it has
@@ -306,8 +355,17 @@ export default {
             }
         },
         replace() {
+            const file = this.dropped;
+            this.cancelReplace();
+            if (file) {
+                this.process(file);
+            } else {
+                this.browse();
+            }
+        },
+        cancelReplace() {
             this.askingToReplace = false;
-            this.browse();
+            this.dropped = null;
         },
         // the address may name the previous log and its plots (?file=, #/?plots=)
         forgetAddress() {
@@ -318,29 +376,36 @@ export default {
             );
             this.$router.replace({ query: {} });
         },
-        onDrop(ev) {
-            // Prevent default behavior (Prevent file from being opened)
-            ev.preventDefault();
-            if (ev.dataTransfer.items) {
-                // Use DataTransferItemList interface to access the file(s)
-                for (const element of ev.dataTransfer.items) {
-                    // If dropped items aren't files, reject them
-                    if (element.kind === "file") {
-                        const file = element.getAsFile();
-                        this.process(file);
-                    }
-                }
+        // A log can be dropped anywhere. Without preventDefault() the browser would open the file in
+        // place of the app; what is not a file (a text, for a box) is not ours.
+        onDragOver(event) {
+            if (event.dataTransfer?.types.includes("Files")) {
+                event.preventDefault();
+                this.dragging = !this.loading;
+            }
+        },
+        onDragLeave(event) {
+            // out of the window, not from an element to another
+            if (event.relatedTarget === null) {
+                this.dragging = false;
+            }
+        },
+        onDrop(event) {
+            this.dragging = false;
+            const file = event.dataTransfer?.files[0];
+            if (!file) {
+                return;
+            }
+            event.preventDefault();
+            // one log at a time: the worker is still with the other
+            if (this.loading) {
+                return;
+            }
+            if (this.state.expressions.length > 0) {
+                this.dropped = file;
+                this.askingToReplace = true;
             } else {
-                // Use DataTransfer interface to access the file(s)
-                for (let i = 0; i < ev.dataTransfer.files.length; i++) {
-                    console.log(
-                        "... file[" +
-                            i +
-                            "].name = " +
-                            ev.dataTransfer.files[i].name,
-                    );
-                    console.log(ev.dataTransfer.files[i]);
-                }
+                this.process(file);
             }
         },
         process: async function (file) {
@@ -438,10 +503,40 @@ export default {
     opacity: 0.85;
 }
 
-.loading {
-    display: block;
-    margin: 0.75rem;
-    text-align: center;
+/* over the main area, without a log */
+.start-page {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    background: #141924;
+    color: #fff;
+}
+
+.start-page .filename {
+    flex: none;
+    max-width: 80%;
+}
+
+.drop-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 10001; /* over the tool windows */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background: rgb(0 0 0 / 75%);
+    color: #fff;
+    font-size: 1.125rem;
+}
+
+.drop-veil i {
+    color: #a0a8b8;
+    font-size: 1.875rem;
 }
 
 #drop_zone:hover {
@@ -457,9 +552,7 @@ export default {
     flex-direction: column;
     align-items: center;
     gap: 0.75rem;
-    width: calc(100% - 2rem);
-    margin: 1rem;
-    padding: 2rem 1rem;
+    padding: 3.5rem 4.5rem;
     border: 2px dashed #5b6475;
     border-radius: 4px;
     background: none;
@@ -470,9 +563,20 @@ export default {
     transition: background-color 0.15s ease;
 }
 
+/* a log over the page */
+#drop_zone.over {
+    border-color: #a0a8b8;
+    background: #252b33;
+}
+
 #drop_zone i {
     color: #a0a8b8;
-    font-size: 1.875rem;
+    font-size: 2.5rem;
+}
+
+#drop_zone small {
+    color: #a0a8b8;
+    font-size: 0.8125rem;
 }
 
 .error {

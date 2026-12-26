@@ -3,7 +3,7 @@
         <!-- the header, the views, the search and the footer stay; only the middle scrolls -->
         <h1 class="brand">
             <a href="./" title="Start page"
-                ><img :src="logo" alt="" /><span><b>UAV</b> Log Viewer</span></a
+                ><img :src="logo" alt="" draggable="false" /><span><b>UAV</b> Log Viewer</span></a
             >
         </h1>
         <i

@@ -199,6 +199,9 @@ The work is split in two:
 - Save, in Parameters, and the download of Mag Fit write `.param` files as Mission Planner's
   (`NAME,value`), which it opens directly. They were `.txt` files with another format each.
   They keep their comments.
+- A log can be dropped anywhere on the page, also over another one: it asks before losing
+  plots. Outside its box, the browser used to leave the app and open or download the file.
+- The start page has the drop zone, the progress and the errors in the center.
 - Open, beside the file's name, loads another log without reloading the page. The tool
   windows stay open, with the new log. It warns before losing plots, and so does the
   browser when you close or reload the page.

@@ -37,6 +37,8 @@
                 class="col-md-9 ms-sm-auto col-lg-10 flex-column d-sm-flex"
                 role="main"
             >
+                <!-- without a log, FileManager.vue puts here how to open one -->
+                <div id="start-page"></div>
                 <p v-if="nothingShown" class="nothing-shown">
                     {{
                         state.mapAvailable
@@ -538,6 +540,11 @@ i .dropdown {
     padding-left: 4px;
     padding-right: 6px;
     max-height: 100%;
+}
+
+#start-page:not(:empty) {
+    position: relative;
+    flex: 1;
 }
 
 .nothing-shown {

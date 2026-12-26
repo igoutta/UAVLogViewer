@@ -208,6 +208,13 @@ legend under it, never over the data. The legend and the overview go from edge t
   together takes one line, and a title that repeats the header of its table is left out.
 - They open 200px from the sidebar or more, clear of "Color by", and under the 3D view's toolbar.
 
+## Start page
+
+`#141924`, with the drop zone in the center and Open Sample under it. The progress and the
+errors of a log that does not open take the same place. A log can be dropped anywhere, also over
+another one. While it is dragged the drop zone looks selected or, with a log open, the page dims
+(black at 75%).
+
 ## Progress
 
 A 96px ring, 6px thick, that fills clockwise from the top with `#64e9ff`, the
