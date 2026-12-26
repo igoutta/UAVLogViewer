@@ -156,6 +156,7 @@ The work is split in two:
   Now the app's own server asks for them: the dev server does, others need a rule
   (see the README). Without the keys, the message says why the log does not open.
 - DJI: the Attitude and RC Inputs windows work with its logs. They stayed still.
+- DJI: the oldest logs, before version 8, have the temperature of the battery.
 - DJI: the 3D track starts at the takeoff. It had a vertical line from sea level.
 - DJI: newer aircraft and correct dates for recent ones (a Mini 4 Pro log started
   in 1970). Two fields changed name: `isGpdUsed` is `isGpsUsed`, and
