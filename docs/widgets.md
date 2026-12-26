@@ -17,6 +17,7 @@ src/
     │   └── widget.css           shell, handles, content, modifiers and controls
     ├── lib/
     │   ├── compassMessages.js   the messages with a compass, for Mag Fit and the sidebar
+    │   ├── geneticOptimizer.js  what fits the compasses in Mag Fit
     │   └── paramFile.js         the .param files, for Parameters and Mag Fit
     └── instances/
         ├── AttitudeWidget.vue

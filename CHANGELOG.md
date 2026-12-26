@@ -259,6 +259,8 @@ The work is split in two:
 - MagFit no longer fails with logs whose compass messages lack the usual fields.
 - MagFit fits the compasses of telemetry logs: it took their attitude, in radians, as
   degrees, so the fitness and the new offsets were wrong.
+- MagFit never ends worse than it started: a fit of a compass that was already right lost
+  its best values on the way, more than half of the times.
 - MagFit plots the headings of telemetry logs recorded without the parameters: it takes
   the declination of the place. They were empty, and any log had gaps where a
   component of the field was 0.
