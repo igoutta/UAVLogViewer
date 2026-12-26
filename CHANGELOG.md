@@ -244,6 +244,13 @@ The work is split in two:
   level: error, warning, notice, info and debug. They no longer end in boxes.
 - The tables of the parameters and the EKF set their header apart from the rows.
 - MagFit no longer fails with logs whose compass messages lack the usual fields.
+- MagFit fits the compasses of telemetry logs: it took their attitude, in radians, as
+  degrees, so the fitness and the new offsets were wrong.
+- MagFit plots the headings of telemetry logs recorded without the parameters: it takes
+  the declination of the place. They were empty, and any log had gaps where a
+  component of the field was 0.
+- MagFit leaves out the compasses that the vehicle lacks, always at 0. If the log does not
+  have the current offsets, it says so and does not offer new ones to download.
 - New attitude indicator: one horizon in the whole face, a roll scale with marks
   at 10, 20, 30, 45, 60 and 90 degrees, a pitch scale with numbers, and the
   heading. The horizon no longer stops at 30 degrees of pitch. It has no window

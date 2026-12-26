@@ -14,6 +14,8 @@ src/
     ├── core/
     │   ├── useWidget.js         move, resize and close
     │   └── widget.css           shell, handles, content, modifiers and controls
+    ├── lib/
+    │   └── compassMessages.js   the messages with a compass, for Mag Fit and the sidebar
     └── instances/
         ├── AttitudeWidget.vue
         ├── DeviceIDViewer.vue

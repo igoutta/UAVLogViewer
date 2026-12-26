@@ -112,10 +112,7 @@
             </div>
             <div class="section">
                 <h6>Compasses</h6>
-                <table
-                    v-if="Object.keys(compassOffsets).length"
-                    class="results"
-                >
+                <table v-if="liveCompasses.length > 0" class="results">
                     <thead>
                         <tr>
                             <th>Compass</th>
@@ -129,14 +126,18 @@
                     </thead>
                     <tbody>
                         <tr
-                            v-for="(value, index) in compassOffsets"
+                            v-for="index in liveCompasses"
                             :key="'param' + index"
                         >
                             <td>{{ index }}</td>
-                            <td>{{ value.offsets.x.toFixed(2) }}</td>
-                            <td>{{ value.offsets.y.toFixed(2) }}</td>
-                            <td>{{ value.offsets.z.toFixed(2) }}</td>
-                            <td>{{ value.scaling.toFixed(2) }}</td>
+                            <td
+                                v-for="(value, column) in shownOffsets(
+                                    compassOffsets[index],
+                                )"
+                                :key="column"
+                            >
+                                {{ value }}
+                            </td>
                             <td>
                                 {{ fitnessesPreCalibration[index].toFixed(0) }}
                             </td>
@@ -164,10 +165,7 @@
                                 </button>
                             </td>
                             <td class="actions">
-                                <button
-                                    v-if="value?.offsets"
-                                    @click="plotOldRaw(index)"
-                                >
+                                <button @click="plotOldRaw(index)">
                                     <i
                                         class="fa-solid fa-chart-line"
                                         aria-hidden="true"
@@ -177,7 +175,12 @@
                             </td>
                             <td class="actions">
                                 <button
-                                    v-if="value?.offsets"
+                                    :disabled="!canPlotHeading"
+                                    :title="
+                                        canPlotHeading
+                                            ? ''
+                                            : 'Enter a latitude and longitude first'
+                                    "
                                     @click="plotOldHeading(index)"
                                 >
                                     <i
@@ -190,15 +193,21 @@
                         </tr>
                     </tbody>
                 </table>
-                <i v-else class="fa-solid fa-spinner fa-spin"> </i>
+                <i v-else-if="loading" class="fa-solid fa-spinner fa-spin"></i>
+                <p v-else class="hint">This log has no compass data</p>
+                <p v-if="liveCompasses.length > 0 && !hasOffsets" class="hint">
+                    This log lacks the parameters of the compasses, so their
+                    offsets are unknown: a fit shows how good it can get, but
+                    its offsets cannot be used.
+                </p>
             </div>
-            <div v-if="compassMessageNames.length >= 2" class="section">
+            <div v-if="liveCompasses.length >= 2" class="section">
                 <h6>Consistency</h6>
                 <div style="margin-bottom: 6px">
                     <label for="diff-compass-a">Compare</label>
                     <select id="diff-compass-a" v-model.number="diffCompassA">
                         <option
-                            v-for="(compassName, index) in compassMessageNames"
+                            v-for="index in liveCompasses"
                             :key="'a' + index"
                             :value="index"
                         >
@@ -208,7 +217,7 @@
                     <label for="diff-compass-b">vs</label>
                     <select id="diff-compass-b" v-model.number="diffCompassB">
                         <option
-                            v-for="(compassName, index) in compassMessageNames"
+                            v-for="index in liveCompasses"
                             :key="'b' + index"
                             :value="index"
                         >
@@ -276,10 +285,12 @@
                             :key="'param' + index"
                         >
                             <td>{{ index }}</td>
-                            <td>{{ value?.offsets?.x?.toFixed(2) }}</td>
-                            <td>{{ value?.offsets?.y?.toFixed(2) }}</td>
-                            <td>{{ value?.offsets?.z?.toFixed(2) }}</td>
-                            <td>{{ value?.scaling?.toFixed(2) }}</td>
+                            <td
+                                v-for="(text, column) in shownOffsets(value)"
+                                :key="column"
+                            >
+                                {{ text }}
+                            </td>
                             <td :class="fitnessClass(index)">
                                 {{
                                     fitnessesPostCalibration[index]?.toFixed(
@@ -302,6 +313,7 @@
                             <td class="actions">
                                 <button
                                     v-if="value?.offsets"
+                                    :disabled="!canPlotHeading"
                                     @click="plotNewHeading(index)"
                                 >
                                     <i
@@ -319,7 +331,16 @@
                         ><i class="fa-solid fa-spinner fa-spin"></i>
                         Fitting...</span
                     >
-                    <button v-else @click="downloadParams()">
+                    <button
+                        v-else
+                        :disabled="!hasOffsets"
+                        :title="
+                            hasOffsets
+                                ? ''
+                                : 'The log lacks the current offsets of the compasses'
+                        "
+                        @click="downloadParams()"
+                    >
                         <i class="fa-solid fa-download" aria-hidden="true"></i>
                         Download Params file
                     </button>
@@ -335,22 +356,30 @@ import { useWidget, widgetProps } from "@/features/widgets/core/useWidget.js";
 import { Vector3 } from "@/shared/lib/mavextra/vector3";
 import { Matrix3 } from "@/shared/lib/mavextra/matrix3";
 import { downloadData } from "@/shared/lib/download.js";
+import {
+    compassMessagesOf,
+    hasReadings,
+} from "@/features/widgets/lib/compassMessages.js";
 
-// Candidate compass message keys, in priority order. Covers tlogs (RAW_IMU,
-// SCALED_IMU*), modern dataflash instanced messages (MAG[0..2]) and older
-// dataflash logs (MAG, MAG2, MAG3). compassData and compassMessageNames are
-// both derived from this list so their indices stay aligned.
-const COMPASS_MESSAGE_CANDIDATES = [
-    "RAW_IMU",
-    "SCALED_IMU2",
-    "SCALED_IMU3",
-    "MAG[0]",
-    "MAG[1]",
-    "MAG[2]",
-    "MAG",
-    "MAG2",
-    "MAG3",
-];
+const toDegrees = (values) => Array.from(values, (v) => window.degrees(v));
+
+// The attitude of the log in degrees: ATTITUDE, of telemetry logs, has it in radians
+function attitudeOf({ ATT, ATTITUDE }) {
+    if (ATT) {
+        return {
+            times: ATT.time_boot_ms,
+            roll: ATT.Roll,
+            pitch: ATT.Pitch,
+            yaw: ATT.Yaw,
+        };
+    }
+    return {
+        times: ATTITUDE.time_boot_ms,
+        roll: toDegrees(ATTITUDE.roll),
+        pitch: toDegrees(ATTITUDE.pitch),
+        yaw: toDegrees(ATTITUDE.yaw),
+    };
+}
 
 async function geneticOptimizer(
     f,
@@ -476,6 +505,7 @@ export default {
             minScale: 0.99,
             compassData: [],
             compassMessageNames: [],
+            loading: true,
             newCorrections: [],
             processing: false,
             processingInstance: null,
@@ -699,59 +729,45 @@ export default {
             }
             return data;
         },
-        attitudeMessageName() {
-            if ("ATT" in this.state.messages) {
-                return "ATT";
-            }
-            return "ATTITUDE";
+        // the indices of the compasses that exist: a telemetry log has the others too, always at 0
+        liveCompasses() {
+            return [...this.compassData.keys()].filter((index) =>
+                hasReadings(this.compassData[index]),
+            );
+        },
+        // The samples have the autopilot's offsets in them. Without these, the ones of a fit are not
+        // for the autopilot: a telemetry log only has the parameters if they were asked for while recording.
+        hasOffsets() {
+            return ["COMPASS_OFS_X", "COMPASS1_OFS_X"].some(
+                (name) => name in this.parameters,
+            );
+        },
+        canPlotHeading() {
+            return this.positionValid || "COMPASS_DEC" in this.parameters;
         },
         isTlog() {
             return this.state.logType === "tlog";
         },
-        attitudeMessages() {
-            if ("ATT" in this.state.messages) {
-                return this.state.messages.ATT;
-            }
-            return this.state.messages.ATTITUDE;
-        },
         compassDataAugmentedWithATT() {
-            // iterates on index of compassDataRemovedOffsets.time_boot_ms, finds the nearest ATT message
-            // with the closes time_boot_ms, and adds that to the compassDataRemovedOffsets message
+            // each compass sample with the first attitude from its time on
+            if (this.compassDataRemovedOffsets.length === 0) {
+                return [];
+            }
+            const { times, roll, pitch, yaw } = attitudeOf(this.state.messages);
             return this.compassDataRemovedOffsets.map((message) => {
-                const augmentedMessage = { ...message };
-                augmentedMessage.roll = [];
-                augmentedMessage.pitch = [];
-                augmentedMessage.yaw = [];
                 let attIndex = 0;
-                for (const time of message.time) {
-                    while (
-                        this.attitudeMessages.time_boot_ms[attIndex] < time
-                    ) {
+                const indices = message.time.map((time) => {
+                    while (times[attIndex] < time) {
                         attIndex++;
                     }
-                    if ("Roll" in this.attitudeMessages) {
-                        augmentedMessage.roll.push(
-                            this.attitudeMessages.Roll[attIndex],
-                        );
-                        augmentedMessage.pitch.push(
-                            this.attitudeMessages.Pitch[attIndex],
-                        );
-                        augmentedMessage.yaw.push(
-                            this.attitudeMessages.Yaw[attIndex],
-                        );
-                    } else {
-                        augmentedMessage.roll.push(
-                            this.attitudeMessages.roll[attIndex],
-                        );
-                        augmentedMessage.pitch.push(
-                            this.attitudeMessages.pitch[attIndex],
-                        );
-                        augmentedMessage.yaw.push(
-                            this.attitudeMessages.yaw[attIndex],
-                        );
-                    }
-                }
-                return augmentedMessage;
+                    return attIndex;
+                });
+                return {
+                    ...message,
+                    roll: indices.map((i) => roll[i]),
+                    pitch: indices.map((i) => pitch[i]),
+                    yaw: indices.map((i) => yaw[i]),
+                };
             });
         },
         parameters() {
@@ -762,6 +778,27 @@ export default {
         this.init();
     },
     methods: {
+        shownOffsets(corrections) {
+            if (!corrections) {
+                return ["", "", "", ""];
+            }
+            const { offsets, scaling } = corrections;
+            return [offsets.x, offsets.y, offsets.z, scaling].map((value) =>
+                this.hasOffsets ? value.toFixed(2) : "?",
+            );
+        },
+        // The heading of a compass, as an expression. Without a declination it takes the one in the
+        // parameters, which a telemetry log can lack.
+        headingExpression(compass, declination) {
+            const arguments_ = [compass, this.isTlog ? "ATTITUDE" : "ATT"];
+            if (this.positionValid) {
+                arguments_.push(this.declination.toFixed(2));
+            } else if (declination !== undefined) {
+                arguments_.push(declination);
+            }
+            const name = this.isTlog ? "mag_heading" : "mag_heading_df";
+            return `${name}(${arguments_.join(", ")})`;
+        },
         downloadParams() {
             const params = [];
             for (let [index, corr] of Object.entries(this.newCorrections)) {
@@ -814,14 +851,9 @@ export default {
         plotNewHeading(instance) {
             this.state.plotOn = true;
             this.$nextTick(() => {
-                const headingFunction = this.isTlog
-                    ? "mag_heading"
-                    : "mag_heading_df";
-                const attitudeMessage = this.isTlog ? "ATTITUDE" : "ATT";
-                const compassMessage = "MAGFIT" + instance;
                 this.$eventHub.$emit(
                     "togglePlot",
-                    `${headingFunction}(${compassMessage}, ${attitudeMessage})`,
+                    this.headingExpression("MAGFIT" + instance),
                     1,
                 );
             });
@@ -867,18 +899,11 @@ export default {
         plotOldHeading(i) {
             this.state.plotOn = true;
             this.$nextTick(() => {
-                this.$nextTick(() => {
-                    const headingFunction = this.isTlog
-                        ? "mag_heading"
-                        : "mag_heading_df";
-                    const attitudeMessage = this.isTlog ? "ATTITUDE" : "ATT";
-                    const compassMessage = this.compassMessageNames[i];
-                    this.$eventHub.$emit(
-                        "togglePlot",
-                        `${headingFunction}(${compassMessage}, ${attitudeMessage})`,
-                        1,
-                    );
-                });
+                this.$eventHub.$emit(
+                    "togglePlot",
+                    this.headingExpression(this.compassMessageNames[i]),
+                    1,
+                );
             });
         },
         init() {
@@ -964,32 +989,16 @@ export default {
                 });
         },
         computeData() {
-            // Only include messages that actually have compass fields. Messages
-            // without any of them filter down to `{}` and crash sampledCompassData.
-            const wantedFields = [
-                "time_boot_ms",
-                "xmag",
-                "ymag",
-                "zmag",
-                "MagX",
-                "MagY",
-                "MagZ",
-            ];
-            this.compassData = [];
-            this.compassMessageNames = [];
-            for (const message of COMPASS_MESSAGE_CANDIDATES) {
-                const m = this.state.messages[message];
-                if (!m) continue;
-                if (!wantedFields.some((field) => field in m)) {
-                    console.log(
-                        "skipping message without compass fields:",
-                        message,
-                    );
-                    continue;
-                }
-                this.compassData.push(m);
-                this.compassMessageNames.push(message);
-            }
+            const { messages } = this.state;
+            this.compassMessageNames = compassMessagesOf(
+                (message) =>
+                    messages[message] && Object.keys(messages[message]),
+            );
+            this.compassData = this.compassMessageNames.map(
+                (message) => messages[message],
+            );
+            [this.diffCompassA = 0, this.diffCompassB = 1] = this.liveCompasses;
+            this.loading = false;
         },
         removeOffsets(data, offsets) {
             /* remove all corrections to get raw sensor data */
@@ -1363,12 +1372,9 @@ export default {
         },
         headingDiffExpression(compass0, compass1) {
             // build an angle_diff() expression comparing the headings of two compasses
-            const headingFunction = this.isTlog
-                ? "mag_heading"
-                : "mag_heading_df";
-            const attitudeMessage = this.isTlog ? "ATTITUDE" : "ATT";
-            const h0 = `${headingFunction}(${compass0}, ${attitudeMessage})`;
-            const h1 = `${headingFunction}(${compass1}, ${attitudeMessage})`;
+            // the declination is the same in both: any will do
+            const h0 = this.headingExpression(compass0, 0);
+            const h1 = this.headingExpression(compass1, 0);
             return `abs(angle_diff(${h0}, ${h1}))`;
         },
         plotOldHeadingDiff(i, j) {
@@ -1501,6 +1507,14 @@ table.results td.actions {
 .hint {
     color: #9a6700;
     font-style: italic;
+}
+
+/* a sentence wraps at the width of what is above, instead of widening the window */
+p.hint {
+    width: 0;
+    min-width: 100%;
+    margin: 6px 0 0;
+    text-transform: none;
 }
 
 .fitness-chart {
