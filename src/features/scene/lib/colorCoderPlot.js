@@ -56,7 +56,6 @@ export default class ColorCoderPlot {
     getColor(time) {
         if (!this.stats) {
             this.stats = this.computeStats(this.state.plotCache[this.key].y);
-            console.log("stats", this.stats);
         }
         const data = this.state.plotCache[this.key];
         if (!this.timeRange) {

@@ -92,10 +92,6 @@ export default {
         return {
             filter: "",
             state: store,
-            throttle: 50,
-            yaw: 50,
-            pitch: 50,
-            roll: 50,
             showdiff: false,
         };
     },

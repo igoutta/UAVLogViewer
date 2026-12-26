@@ -23,7 +23,7 @@ async function parse({ file, isTlog, isDji }) {
 
 onMessage(async function (event) {
     if (event.data === null) {
-        console.log("got bad file message!");
+        console.warn("got bad file message!");
     } else if (event.data.action === "parse") {
         try {
             await parse(event.data);
@@ -33,7 +33,7 @@ onMessage(async function (event) {
         }
     } else if (event.data.action === "loadType") {
         if (!parser) {
-            console.log("parser not ready");
+            console.warn("parser not ready");
             return;
         }
         try {

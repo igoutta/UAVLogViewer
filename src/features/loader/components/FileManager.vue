@@ -18,11 +18,11 @@
                 <VProgress
                     v-if="loading"
                     :task="
-                        uploadpercentage > -1 ? 'Transferring' : 'Processing'
+                        downloadPercentage > -1 ? 'Downloading' : 'Processing'
                     "
                     :percent="
-                        uploadpercentage > -1
-                            ? uploadpercentage
+                        downloadPercentage > -1
+                            ? downloadPercentage
                             : state.processPercentage
                     "
                 />
@@ -79,15 +79,6 @@
                 </div>
             </Transition>
         </Teleport>
-        <div v-if="url" class="menu-grid centered">
-            <button type="button" class="menu-item" @click="share">
-                <i class="fa-solid fa-share-nodes"></i
-                >{{ shared ? "Copied to clipboard!" : "Share link" }}
-            </button>
-            <a :href="'/uploaded/' + url" class="menu-item" target="_blank"
-                ><i class="fa-solid fa-download"></i>Download</a
-            >
-        </div>
         <!-- the buttons above open it -->
         <input
             ref="fileInput"
@@ -98,20 +89,14 @@
             aria-hidden="true"
             @change="onChange"
         />
-        <template v-if="state.processDone">
-            <VProgress
-                v-if="uploadpercentage > -1"
-                task="Transferring"
-                :percent="uploadpercentage"
-            />
-            <p v-if="state.processStatus" class="error error-text" role="alert">
-                <i
-                    class="fa-solid fa-circle-exclamation"
-                    aria-hidden="true"
-                ></i>
-                <span>{{ state.processStatus }}</span>
-            </p>
-        </template>
+        <p
+            v-if="state.processDone && state.processStatus"
+            class="error error-text"
+            role="alert"
+        >
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            <span>{{ state.processStatus }}</span>
+        </p>
         <Modal
             :show="askingToReplace"
             title="Open another log?"
@@ -191,12 +176,8 @@ export default {
     },
     data: function () {
         return {
-            uploadpercentage: -1,
-            shared: false,
-            url: null,
+            downloadPercentage: -1,
             state: store,
-            file: null,
-            uploadStarted: false,
             askingToReplace: false,
             // a log over the page, about to be dropped
             dragging: false,
@@ -209,7 +190,7 @@ export default {
         loading() {
             return (
                 !this.state.processDone &&
-                (this.uploadpercentage > -1 ||
+                (this.downloadPercentage > -1 ||
                     this.state.processPercentage > -1)
             );
         },
@@ -284,9 +265,8 @@ export default {
                 this.state.file = urlParts[urlParts.length - 1];
             }
             this.state.processStatus = "";
-            this.uploadpercentage = 0;
+            this.downloadPercentage = 0;
             const oReq = new XMLHttpRequest();
-            console.log(`loading file from ${url}`);
 
             // Set the log type based on file extension
             this.state.logType = url.indexOf(".tlog") > 0 ? "tlog" : "bin";
@@ -307,7 +287,7 @@ export default {
                 }
                 const arrayBuffer = oReq.response;
 
-                this.uploadpercentage = -1;
+                this.downloadPercentage = -1;
                 parseLog(arrayBuffer, {
                     isTlog: url.indexOf(".tlog") > 0,
                     isDji: url.indexOf(".txt") > 0,
@@ -317,7 +297,7 @@ export default {
                 "progress",
                 (e) => {
                     if (e.lengthComputable) {
-                        this.uploadpercentage = (100 * e.loaded) / e.total;
+                        this.downloadPercentage = (100 * e.loaded) / e.total;
                     }
                 },
                 false,
@@ -330,7 +310,7 @@ export default {
             oReq.send();
         },
         showDownloadError(reason) {
-            this.uploadpercentage = -1;
+            this.downloadPercentage = -1;
             this.state.processStatus = `Could not download the log: ${reason}`;
         },
         // the worker could not read it: back to the drop zone, to choose another
@@ -415,7 +395,6 @@ export default {
             this.state.file = file.name;
             this.state.processDone = false;
             this.state.processPercentage = 0;
-            this.file = file;
             this.state.logType = file.name.endsWith("tlog") ? "tlog" : "bin";
             if (file.name.endsWith(".txt")) {
                 this.state.logType = "dji";
@@ -435,46 +414,8 @@ export default {
                 isDji: file.name.endsWith("txt"),
             });
         },
-        uploadFile() {
-            this.uploadStarted = true;
-            this.uploadpercentage = 0;
-            const formData = new FormData();
-            formData.append("file", this.file);
-
-            const request = new XMLHttpRequest();
-            request.onload = () => {
-                if (request.status >= 200 && request.status < 400) {
-                    this.uploadpercentage = 100;
-                    this.url = request.responseText;
-                } else {
-                    this.state.processStatus = `Could not upload the log: the server answered ${request.status}`;
-                    this.uploadpercentage = -1;
-                    console.log(request);
-                }
-            };
-            request.upload.addEventListener(
-                "progress",
-                (e) => {
-                    if (e.lengthComputable) {
-                        this.uploadpercentage = (100 * e.loaded) / e.total;
-                    }
-                },
-                false,
-            );
-            request.open("POST", "/upload");
-            request.send(formData);
-        },
         browse() {
             this.$refs.fileInput.click();
-        },
-        share() {
-            const el = document.createElement("textarea");
-            el.value = globalThis.location.host + "/#/v/" + this.url;
-            document.body.appendChild(el);
-            el.select();
-            document.execCommand("copy");
-            el.remove();
-            this.shared = true;
         },
         downloadFileFromURL(url) {
             downloadObjectUrl(

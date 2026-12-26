@@ -97,7 +97,6 @@ function presetTree(presets) {
         const lastField = fields.pop();
         for (const field of fields) {
             if (!(field in current)) {
-                console.log("overwriting " + field);
                 current[field] = {};
             }
             current = current[field];

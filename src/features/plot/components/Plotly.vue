@@ -313,7 +313,6 @@ export default {
                             counter += 1;
                             if (counter > 30) {
                                 // 30 * 300ms = 9 s timeout
-                                console.log("not resolving");
                                 clearInterval(interval);
                                 reject(
                                     new Error(
@@ -422,7 +421,6 @@ export default {
             } else {
                 this.addPlots([[fieldname, axis, color]]);
             }
-            console.log(this.state.expressions);
         },
         // only the axes in use, and one grid for all
         fitAxes() {
@@ -514,19 +512,14 @@ export default {
             return { x, y };
         },
         evaluateExpression(expression1) {
-            const start = new Date();
             if (expression1 in this.state.plotCache) {
-                console.log("HIT: " + expression1);
                 return this.state.plotCache[expression1];
             }
-            console.log("MISS! evaluating : " + expression1);
             const messages = findMessages(expression1).map((field) => field[0]);
-            console.log(messages);
             const missing = messages.find(
                 (message) => this.state.messages[message] === undefined,
             );
             if (missing !== undefined) {
-                console.log("ERROR: message " + missing + " not found");
                 return { error: missing + " is not loaded" };
             }
             // e.g. FILE
@@ -552,16 +545,8 @@ export default {
             if ("error" in samples) {
                 return samples;
             }
-            console.log(
-                "evaluated " +
-                    expression1 +
-                    " in " +
-                    (Date.now() - start) +
-                    "ms",
-            );
             const data = this.addGaps(samples);
             this.state.plotCache[expression1] = keepRaw(data);
-            console.log("Evaluation took " + (Date.now() - start) + "ms");
             this.cleanupCache();
             return data;
         },
@@ -606,7 +591,6 @@ export default {
             } else {
                 this.state.expressionErrors.push(null);
             }
-            console.log(data);
             const marker = data.isSwissCheese
                 ? {
                       size: 5,
@@ -636,9 +620,7 @@ export default {
             };
         },
         draw() {
-            console.log("draw()");
             if (this.state.expressions.length === 0) {
-                console.log("no expressions to plot");
                 // e.g. the only requested plot's message could not be loaded
                 this.state.plotLoading = false;
                 return;
@@ -683,7 +665,6 @@ export default {
             const traces = this.state.expressions.map((expression) =>
                 this.traceFor(expression),
             );
-            const start = Date.now();
             plotOptions.xaxis = {
                 ...axis.layout(axis.fromAxis(dataEnd(traces))),
                 // at the sides Plotly would draw it all again, for a label that ends after the plot
@@ -698,7 +679,6 @@ export default {
             this.plot.flight = this.flight;
             this.plot.draw(traces, plotOptions, [this.windowButton()]);
             this.state.plotLoading = false;
-            console.log("plotting done in " + (Date.now() - start) + "ms");
         },
         moveCursor(time) {
             this.plot.moveCursor(time);

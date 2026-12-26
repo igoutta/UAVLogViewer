@@ -521,7 +521,6 @@ export default {
         },
         createViewer(online) {
             if (online) {
-                console.log("creating online viewer");
                 const imageryProviders = createImageryProviders();
                 return new Viewer("cesiumContainer", {
                     homeButton: false,
@@ -542,7 +541,6 @@ export default {
                     useBrowserRecommendedResolution: false,
                 });
             }
-            console.log("creating offline viewer");
             return new Viewer("cesiumContainer", {
                 homeButton: false,
                 timeline: true,
@@ -704,7 +702,6 @@ export default {
                             counter += 1;
                             if (counter > 30) {
                                 // 30 * 300ms = 9 s timeout
-                                console.log("not resolving");
                                 clearInterval(interval);
                                 reject(
                                     new Error(
@@ -716,7 +713,6 @@ export default {
                         }
                     }
                     clearInterval(interval);
-                    console.log("resolved for " + messages);
                     resolve();
                 }, 300);
             });
@@ -729,7 +725,6 @@ export default {
             Makes the Globe transparent when the vehicle is underground/underwater. Called every 1 second
             */
             if (!this.viewer.clock.currentTime) {
-                console.log("no time");
                 return;
             }
             const cartesian = this.model.position.getValue(
@@ -754,7 +749,6 @@ export default {
 
             if (this.state.vehicle === "boat") {
                 update([position]);
-                console.log("skipping sample");
             } else {
                 const promise = sampleTerrainMostDetailed(
                     this.viewer.terrainProvider,

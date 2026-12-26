@@ -133,9 +133,7 @@ export default defineConfig(({ command, mode }) => ({
                         }
                     }),
             },
-            // the upload and Eniro map backend plot.ardupilot.org runs next to the app
-            "/upload": "http://localhost:8001",
-            "/uploaded": "http://localhost:8001",
+            // the Eniro map backend plot.ardupilot.org runs next to the app
             "/eniro": "http://localhost:8001",
         },
         watch:

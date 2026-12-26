@@ -247,7 +247,6 @@ export default {
                         clearInterval(interval);
                         resolve();
                     } else if (++counter > 6) {
-                        console.log("not resolving");
                         clearInterval(interval);
                         reject(new Error("Could not load messageType"));
                     }

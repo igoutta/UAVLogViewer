@@ -338,7 +338,6 @@ export default {
             maxGenerations: 100,
             chartWidth: 240,
             chartHeight: 70,
-            fitnesses: {},
             userLat: 0,
             userLon: 0,
             fetchingLocation: false,
@@ -430,24 +429,10 @@ export default {
             // treat the untouched (0, 0) default as "not entered yet"
             return !(lat === 0 && lon === 0);
         },
-        // next three come from mavextra.js
-        intensity() {
-            return window.interpolate_table(
-                window.intensity_table,
-                this.position.lat,
-                this.position.lon,
-            );
-        },
+        // the tables come from mavextra.js
         declination() {
             return window.interpolate_table(
                 window.declination_table,
-                this.position.lat,
-                this.position.lon,
-            );
-        },
-        inclination() {
-            return window.interpolate_table(
-                window.inclination_table,
                 this.position.lat,
                 this.position.lon,
             );
@@ -532,7 +517,6 @@ export default {
         compassOffsets() {
             const offsets = [];
             if (this.sampledCompassData.length === 0) {
-                console.log("no compass data");
                 return offsets;
             }
             for (const compass in this.sampledCompassData) {
@@ -753,7 +737,7 @@ export default {
                         return;
                     }
                 } catch (error) {
-                    console.log("geo-ip lookup failed for", url, error);
+                    console.warn("geo-ip lookup failed for", url, error);
                 }
             }
             this.locationError = "Could not determine location from IP";
@@ -779,7 +763,6 @@ export default {
                             counter += 1;
                             if (counter > 10) {
                                 // 10 * 300ms = 3 s timeout
-                                console.log("not resolving");
                                 clearInterval(interval);
                                 console.warn(
                                     `Message type not in log: ${message} (continuing)`,
@@ -806,7 +789,7 @@ export default {
                     this.computeData();
                 })
                 .catch((error) => {
-                    console.log(error);
+                    console.warn(error);
                 });
         },
         computeData() {
@@ -844,7 +827,7 @@ export default {
             // matrix, so guard against that to avoid a null dereference below.
             correctionMatrix = correctionMatrix.invert();
             if (correctionMatrix === null) {
-                console.log(
+                console.warn(
                     "singular correction matrix, cannot remove offsets",
                 );
                 return false;
@@ -863,9 +846,7 @@ export default {
                     data.ymag[index],
                     data.zmag[index],
                 );
-                // console.log(field)
                 field = correctionMatrix.times(field);
-                // console.log(field)
                 field.multiply(1.0 / offsets.scaling);
                 field.subtract(offsets.offsets);
                 newData.magX.push(field.x);
@@ -1005,15 +986,11 @@ export default {
                 };
                 const BAT = null;
                 if (ATT.roll === undefined) {
-                    console.log("skipping bad data", ATT);
                     continue;
                 }
                 const yaw = this.getYaw(ATT, MAG, corrections); // matches
-                // console.log('yaw: ', yaw)
                 const expected = this.expectedField(ATT, yaw); // matches
-                // console.log('expected: ', expected)
                 const observed = this.correct(MAG, BAT, corrections); // matches
-                // console.log('observed: ', observed)
                 const error = expected.subtract(observed).length();
                 ret += error;
             }
@@ -1022,7 +999,6 @@ export default {
         },
 
         wmmError(corrections, data) {
-            // console.log(corrections)
             const corr = {};
             corr.offsets = new Vector3(
                 corrections[0],
@@ -1047,16 +1023,12 @@ export default {
                     yaw: data.yaw[i],
                 };
                 if (ATT.roll === undefined) {
-                    console.log("skipping bad data", ATT);
                     continue;
                 }
                 const BAT = null;
                 const yaw = this.getYaw(ATT, MAG, corr); // matches
-                // console.log('yaw: ', yaw)
                 const expected = this.expectedField(ATT, yaw); // matches
-                // console.log('expected: ', expected)
                 const observed = this.correct(MAG, BAT, corr); // matches
-                // console.log('observed: ', observed)
                 const error = expected.subtract(observed).length();
                 ret += error;
             }
@@ -1066,7 +1038,6 @@ export default {
         },
 
         correct(MAG, BAT, c) {
-            // console.log('uncorrected mag: ', MAG)
             /* correct a mag sample, returning a Vector3 */
             let mag = new Vector3(MAG.x, MAG.y, MAG.z);
             // add the given offsets
@@ -1085,7 +1056,6 @@ export default {
             // if (BAT !== null && BAT.Curr !== undefined && !isNaN(BAT.Curr)) {
             //     mag.add(c.cmot.multiply(BAT.Curr))
             // }
-            // console.log('corrected mag: ', mag)
             return mag;
         },
         async fitWmm(instance) {

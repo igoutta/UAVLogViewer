@@ -9,7 +9,8 @@ optimization are done; next comes the 2.0.0 release.
 ## Phase 6 — finish
 
 - [ ] Version 2.0.0 in `package.json` and tag `v2.0.0` at the merge.
-- [ ] Docs: screenshots of the changes, from public logs only.
+- [ ] Docs: screenshots of the changes, from public logs only, and a new
+      `preview.gif`: it is from 2020 and shows the old app.
 - [ ] Rebase `upgrade` onto the fork's `master` once it has `modernize`. Only
       `a68586b` (widgets fix) is missing here, and `upgrade` has its own
       version of it: conflicts expected in the file manager and

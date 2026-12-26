@@ -18,9 +18,9 @@ export default createRouter({
                 import("@/features/plot/components/PlotlyPopup.vue"),
         },
         {
-            path: "/v/:id",
-            name: "View",
-            component: Layout,
+            // e.g. the links of the logs that the app once uploaded (/v/<id>)
+            path: "/:unknown(.*)*",
+            redirect: "/",
         },
     ],
 });

@@ -253,6 +253,10 @@ The work is split in two:
   time moved.
 - The 3D clock has no button for the present time: it never worked with a log.
 - The buttons of the tool windows look like the sidebar's.
+- What was left of sharing a log by uploading it is gone: it had no button since 2020.
+  Its old links, and any wrong address, open the start page.
+- The views no longer write their steps to the browser's console, nor each plot all its data:
+  the warnings and errors are easier to find.
 - The messages have a color for the time and, in telemetry logs, one for each
   level: error, warning, notice, info and debug. They no longer end in boxes.
 - The tables of the parameters and the EKF set their header apart from the rows.

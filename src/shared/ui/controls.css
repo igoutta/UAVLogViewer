@@ -124,12 +124,6 @@ label:has(input[type="color"]:focus-visible) {
     margin: 0 1rem 1rem;
 }
 
-/* one column in the middle, with its icons in line */
-.menu-grid.centered {
-    grid-template-columns: max-content;
-    justify-content: center;
-}
-
 /* every button of the sidebar: the icon in a square, the name beside it; see docs/ui-standard.md */
 .menu-item {
     display: flex;

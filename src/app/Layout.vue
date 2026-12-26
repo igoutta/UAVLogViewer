@@ -420,8 +420,8 @@ export default {
                 this.state.timeTrajectory = keepRaw(
                     this.state.trajectories[first].timeTrajectory,
                 );
-            } catch {
-                console.log("unable to load trajectory");
+            } catch (error) {
+                console.warn("unable to load trajectory", error);
             }
         },
 
@@ -437,8 +437,7 @@ export default {
                     this.state.metadata = { ...this.state.metadata, startTime };
                 }
             } catch (error) {
-                console.log("unable to load metadata");
-                console.log(error);
+                console.warn("unable to load metadata", error);
             }
             // where the flight was (also without GPS messages): the plots show the local time there
             this.state.metadata = {
@@ -450,10 +449,8 @@ export default {
                     this.dataExtractor.extractNamedValueFloatNames(
                         this.state.messages,
                     );
-                console.log(this.state.namedFloats);
             } catch (error) {
-                console.log("unable to load named floats");
-                console.log(error);
+                console.warn("unable to load named floats", error);
             }
         },
 
@@ -472,11 +469,6 @@ export default {
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
 <style scoped>
-body {
-    margin: 0;
-    padding: 0;
-}
-
 .container-fluid {
     padding-left: 0;
     padding-right: 0;
@@ -497,10 +489,6 @@ div .col-12 {
 
 i {
     margin: 10px;
-}
-
-i .dropdown {
-    float: right;
 }
 
 /* beside the sidebar, 320px wide */

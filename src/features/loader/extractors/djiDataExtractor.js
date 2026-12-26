@@ -42,14 +42,9 @@ function osdTrajectory(gpsData, home) {
 export class DjiDataExtractor {
     static extractAttitude(messages, source) {
         const attitudes = {};
-        // console.log('extractAttitude', messages, source)
         if (source in messages) {
-            // console.log('extractAttitude', messages[source])
             const attitudeMsgs = messages[source];
-            // console.log('attitudeMsgs', attitudeMsgs)
             for (const i in attitudeMsgs.time_boot_ms) {
-                // console.log('attitudeMsgs.time_boot_ms[i]', attitudeMsgs.time_boot_ms[i])
-                // console.log(attitudeMsgs)
                 attitudes[Number.parseInt(attitudeMsgs.time_boot_ms[i])] = [
                     globalThis.radians(attitudeMsgs.roll[i]),
                     globalThis.radians(attitudeMsgs.pitch[i]),

@@ -273,7 +273,7 @@ export default {
                 }
                 this.channels = sticks.map(this.toPercent);
             } catch (e) {
-                console.log(e);
+                console.warn(e);
             }
         },
     },

@@ -170,7 +170,6 @@ export class DataflashDataExtractor {
     static extractAttitudeQ(messages, source) {
         const attitudes = {};
         if (source in messages && Object.keys(messages[source]).length > 0) {
-            console.log(`QUATERNION1: ${source}`);
             const attitudeMsgs = messages[source];
             for (const i in attitudeMsgs.time_boot_ms) {
                 attitudes[Number.parseInt(attitudeMsgs.time_boot_ms[i])] = [
