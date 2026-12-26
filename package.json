@@ -27,6 +27,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
+        "@fontsource-variable/nunito-sans": "^6.0.0",
         "@fortawesome/fontawesome-free": "^7.3.1",
         "@fortawesome/free-solid-svg-icons": "^7.3.1",
         "@photostructure/tz-lookup": "^11.8.0",

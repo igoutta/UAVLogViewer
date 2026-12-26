@@ -202,6 +202,10 @@ The work is split in two:
 - A log can be dropped anywhere on the page, also over another one: it asks before losing
   plots. Outside its box, the browser used to leave the app and open or download the file.
 - The start page has the drop zone, the progress and the errors in the center.
+- The sidebar is as wide in every window, and there is no black strip beside it in the
+  widest ones.
+- The font comes with the app, so it looks the same without a connection, does not ask
+  Google for it, and has real bold letters.
 - Open, beside the file's name, loads another log without reloading the page. The tool
   windows stay open, with the new log. It warns before losing plots, and so does the
   browser when you close or reload the page.

@@ -10,11 +10,9 @@ export default {
 </script>
 
 <style>
-@import url("https://fonts.googleapis.com/css?family=Nunito+Sans&display=swap");
-
 #app {
     height: 100%;
-    font-family: "Nunito Sans", sans-serif;
+    font-family: "Nunito Sans Variable", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }

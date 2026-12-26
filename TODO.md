@@ -8,7 +8,6 @@ optimization are done; next comes the 2.0.0 release.
 
 ## Phase 6 — finish
 
-- [ ] Last look at the whole app once the sidebar is done: spacing and fonts.
 - [ ] Version 2.0.0 in `package.json` and tag `v2.0.0` at the merge.
 - [ ] Docs: screenshots of the changes, from public logs only.
 - [ ] Rebase `upgrade` onto the fork's `master` once it has `modernize`. Only

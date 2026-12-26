@@ -33,10 +33,7 @@
         <div class="container-fluid" style="height: 100%; overflow: hidden">
             <sidebar />
 
-            <main
-                class="col-md-9 ms-sm-auto col-lg-10 flex-column d-sm-flex"
-                role="main"
-            >
+            <main>
                 <!-- without a log, FileManager.vue puts here how to open one -->
                 <div id="start-page"></div>
                 <p v-if="nothingShown" class="nothing-shown">
@@ -506,33 +503,19 @@ i .dropdown {
     float: right;
 }
 
-/* beside the sidebar, whose width depends on the window too */
+/* beside the sidebar, 320px wide */
+main {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin-left: 320px;
+}
+
+/* under it */
 @media only screen and (max-width: 992px) {
     main {
-        max-width: 100%;
         height: 93%;
-        margin-top: 45px;
-    }
-}
-
-@media only screen and (min-width: 991px) and (max-width: 1439px) {
-    main {
-        max-width: 73%;
-        height: 100%;
-    }
-}
-
-@media only screen and (min-width: 1440px) and (max-width: 2000px) {
-    main {
-        max-width: 80%;
-        height: 100%;
-    }
-}
-
-@media only screen and (min-width: 2000px) {
-    main {
-        max-width: 85%;
-        height: 100%;
+        margin: 45px 0 0;
     }
 }
 

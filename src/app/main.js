@@ -8,8 +8,9 @@ import "@/features/widgets/core/widget.css";
 // Bootstrap 5 styles; the few components the app needs are in shared/ui
 import "bootstrap/dist/css/bootstrap.min.css";
 import { collapseToggle } from "@/shared/ui/collapseToggle.js";
-// Icons bundled with the app (no CDN, works offline)
+// Icons and font bundled with the app (no CDN, works offline)
 import "@fortawesome/fontawesome-free/css/all.css";
+import "@fontsource-variable/nunito-sans/wght.css";
 import "@/shared/ui/controls.css";
 
 // Fetch leap-seconds.list before mounting so log parsing uses the

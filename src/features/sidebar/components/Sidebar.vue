@@ -1,9 +1,11 @@
 <template>
-    <div class="nav-side-menu col-lg-2">
+    <div class="nav-side-menu">
         <!-- the header, the views, the search and the footer stay; only the middle scrolls -->
         <h1 class="brand">
             <a href="./" title="Start page"
-                ><img :src="logo" alt="" draggable="false" /><span><b>UAV</b> Log Viewer</span></a
+                ><img :src="logo" alt="" draggable="false" /><span
+                    ><b>UAV</b> Log Viewer</span
+                ></a
             >
         </h1>
         <i
@@ -359,10 +361,6 @@ export default {
 };
 </script>
 <style scoped>
-.nav-side-menu.col-lg-2 {
-    padding: 0;
-}
-
 /* NAV SIDE MENU */
 
 .nav-side-menu {
@@ -372,6 +370,7 @@ export default {
     background: #22272f;
     position: fixed;
     top: 0;
+    width: 320px;
     height: 100%;
     color: rgb(255 255 255);
 }
@@ -580,29 +579,6 @@ export default {
         width: 40px;
         text-align: center;
         border-radius: 2px;
-    }
-}
-
-/* MIN */
-
-@media only screen and (min-width: 991px) and (max-width: 1439px) {
-    .nav-side-menu.col-lg-2 {
-        width: 27%;
-        max-width: 27%;
-    }
-}
-
-@media only screen and (min-width: 1440px) and (max-width: 2000px) {
-    .nav-side-menu.col-lg-2 {
-        width: 20%;
-        max-width: 20%;
-    }
-}
-
-@media only screen and (min-width: 2000px) {
-    .nav-side-menu.col-lg-2 {
-        width: 15%;
-        max-width: 15%;
     }
 }
 </style>

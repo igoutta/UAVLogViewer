@@ -124,7 +124,7 @@ the others. What the search opens and closes shows at once, without an animation
 
 ## Typography
 
-- Family: inherit everywhere. Monospace only in ExpressionEditor.
+- Family: Nunito Sans, with all its weights, part of the app (`@fontsource-variable/nunito-sans`). Inherit it everywhere; monospace only in ExpressionEditor.
 - No uppercase, except in the two instruments.
 - Buttons: normal weight and case, no letter-spacing.
 
@@ -143,7 +143,7 @@ Rotating a filled fa-caret-down shifts its visual center. Two static glyphs are 
 
 ## Sidebar
 
-The header (50px, the logo and the name), the file's row, the views, the search and the
+It is 320px wide in every window, and the views take the rest. The header (50px, the logo and the name), the file's row, the views, the search and the
 footer (32px) stay in place. Plots, Presets and Fields scroll between the search and the
 fixed sections, Tools and Files, which open upwards from the footer. The header, the
 sections and the footer are `#1a1e24`, with a `1px solid rgb(91 100 117 / 40%)` line.

@@ -116,7 +116,7 @@ export default {
 .modal {
     --bs-modal-width: 420px;
 
-    font-family: "Nunito Sans", sans-serif;
+    font-family: "Nunito Sans Variable", sans-serif;
     font-size: 0.8125rem;
 }
 
