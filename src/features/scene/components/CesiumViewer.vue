@@ -749,6 +749,8 @@ export default {
 
             if (this.state.vehicle === "boat") {
                 update([position]);
+            } else if (!this.viewer.terrainProvider.availability) {
+                update([{ height: 0 }]); // the flat globe
             } else {
                 const promise = sampleTerrainMostDetailed(
                     this.viewer.terrainProvider,

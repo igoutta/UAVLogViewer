@@ -10,7 +10,13 @@ export const PUBLIC_TERRAIN_URL = "https://plot.ardupilot.org/quantized/";
 
 async function tryTerrainProvider(url) {
     try {
-        return await CesiumTerrainProvider.fromUrl(url);
+        const provider = await CesiumTerrainProvider.fromUrl(url);
+        // Without a layer.json (404) Cesium does not fail: it takes the server for an old one, which
+        // had none, and then there is no globe. What tilesets have is in that file.
+        if (!provider.availability) {
+            throw new Error("no layer.json with the available tiles");
+        }
+        return provider;
     } catch (e) {
         console.warn(`quantized terrain unavailable at ${url}:`, e);
         return null;

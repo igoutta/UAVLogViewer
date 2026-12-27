@@ -112,6 +112,11 @@ The work is split in two:
 - Compared tracks load at the same time and are drawn once. One that did not load held the
   others for 9 seconds, and choosing two in a row could draw them twice.
 - Logs longer than a day keep their times in the 3D view.
+- The ground shows in a copy of the app without its own terrain on a server that answers
+  404 for it, such as nginx or GitHub Pages: ArduPilot's terrain, or the flat globe without
+  a connection. There was only the sky.
+- The flat globe is solid. Near the vehicle it was blue and could be seen through, as when
+  it is under water.
 - Without detailed terrain (offline, for example), the view opens on the flight, and Home
   goes back to it: both showed empty ground.
 - The vehicle no longer jumps to level when it points straight up or down, in logs with
