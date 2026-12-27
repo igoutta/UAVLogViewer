@@ -5,8 +5,8 @@ under the first heading, in the same commit as the change.
 
 The work is split in two:
 
-- [**2.0.0, unreleased**](#200-unreleased): the `upgrade` branch. Its pull
-  request opens once #485 is merged.
+- [**2.0.0, unreleased**](#200-unreleased): the `upgrade` branch, with a pull
+  request of its own.
 - [**Modernization**](#modernization-pull-request-485): the `modernize` branch,
   [pull request #485](https://github.com/ArduPilot/UAVLogViewer/pull/485).
   `upgrade` contains it too.
