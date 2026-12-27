@@ -26,6 +26,13 @@
                     {{ inside ? "\u2003" : "" }}{{ name }}
                 </option>
             </select>
+            <a href="./#/guide" target="_blank" title="In a page of its own"
+                ><i
+                    class="fa-solid fa-arrow-up-right-from-square"
+                    aria-hidden="true"
+                ></i
+                >Open in a tab</a
+            >
         </div>
         <div ref="content" class="uav-widget__content">
             <Guide />
@@ -88,6 +95,8 @@ export default {
     display: flex;
     flex: none;
     align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     padding: 8px 12px;
     border-bottom: 1px solid #d2d6dc;
 }
@@ -95,6 +104,16 @@ export default {
 .go-to select {
     flex: 0 1 220px;
     min-width: 0;
+}
+
+.go-to a {
+    color: #0b5394;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.go-to i {
+    margin-right: 6px;
 }
 
 /* the title is that of the window, and "Go to" is the index */

@@ -18,6 +18,11 @@ export default createRouter({
                 import("@/features/plot/components/PlotlyPopup.vue"),
         },
         {
+            path: "/guide",
+            name: "Guide",
+            component: () => import("@/features/guide/GuidePage.vue"),
+        },
+        {
             // e.g. the links of the logs that the app once uploaded (/v/<id>)
             path: "/:unknown(.*)*",
             redirect: "/",
