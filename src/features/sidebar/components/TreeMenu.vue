@@ -12,7 +12,7 @@
                 :level="level"
                 @choose="openPreset(node.messages)"
             >
-                <!-- user presets (deletable) are flagged at index 3 of their first field (https://github.com/igoutta/UAVLogViewer/issues/4) -->
+                <!-- user presets (deletable) are flagged at index 3 of their first field -->
                 <button
                     v-if="node.messages[0][3] === 1"
                     type="button"

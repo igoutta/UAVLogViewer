@@ -322,7 +322,7 @@ export default {
     data() {
         return {
             state: store,
-            numberOfPoints: 1000, // not settable in the widget yet: https://github.com/igoutta/UAVLogViewer/issues/5
+            numberOfPoints: 1000, // about, of each compass
             newParamFormat: true,
             forceScale: false,
             maxOffset: 1000,

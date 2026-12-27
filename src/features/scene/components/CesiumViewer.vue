@@ -476,8 +476,6 @@ export default {
                 this.flightClock.timeLabel(time);
             this.viewer.timeline.makeLabel = (time) =>
                 this.flightClock.dateTimeLabel(time);
-            // Saving the camera in the URL is off until it can be restored (https://github.com/igoutta/UAVLogViewer/issues/2)
-            // this.viewer.camera.moveEnd.addEventListener(this.onCameraUpdate)
 
             this.viewer.scene.globe.translucency.frontFaceAlphaByDistance =
                 new NearFarScalar(50, 0.4, 150, 1);
@@ -791,23 +789,6 @@ export default {
                 },
             });
             showFollowing(this.cameraType === "follow");
-        },
-        onCameraUpdate() {
-            const query = { ...this.$route.query };
-            const cam = this.viewer.camera;
-            query.cam = [
-                cam.position.x.toFixed(2),
-                cam.position.y.toFixed(2),
-                cam.position.z.toFixed(2),
-                cam.direction.x.toFixed(2),
-                cam.direction.y.toFixed(2),
-                cam.direction.z.toFixed(2),
-                cam.up.x.toFixed(2),
-                cam.up.y.toFixed(2),
-                cam.up.z.toFixed(2),
-                this.cameraType,
-            ].join(",");
-            this.$router.push({ query });
         },
 
         // the real sun needs the log's absolute time and the flight's position

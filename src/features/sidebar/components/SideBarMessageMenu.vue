@@ -142,7 +142,7 @@ export default {
                 "UNIT",
                 "MULT",
             ],
-            // Preset fields are positional arrays (https://github.com/igoutta/UAVLogViewer/issues/4)
+            // by name, with the fields as [expression, axis, color, 1 if it is the user's]
             messagePresets: {},
             userPresets: {},
             // the dialog, and the preset it asks about, which stays while it fades
