@@ -30,6 +30,10 @@
             v-if="state.processDone && state.showEkfHelper"
             @close="state.showEkfHelper = false"
         ></EkfHelperTool>
+        <GuideViewer
+            v-if="state.processDone && state.showGuide"
+            @close="state.showGuide = false"
+        ></GuideViewer>
         <div class="container-fluid" style="height: 100%; overflow: hidden">
             <sidebar />
 
@@ -134,6 +138,11 @@ const importPlot = () => import("@/features/plot/components/Plotly.vue");
 const importScene = () =>
     import("@/features/scene/components/CesiumViewer.vue");
 
+// a long text that few open
+const GuideViewer = defineAsyncComponent(
+    () => import("@/features/widgets/instances/GuideViewer.vue"),
+);
+
 const Plotly = defineAsyncComponent({
     loader: importPlot,
     delay: 0,
@@ -170,6 +179,7 @@ export default {
         AttitudeViewer,
         MagFitTool,
         EkfHelperTool,
+        GuideViewer,
     },
     data() {
         return {

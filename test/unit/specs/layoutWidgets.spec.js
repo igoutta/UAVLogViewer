@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 
-// The seven floating widgets. Not Plotly, CesiumViewer, Sidebar — those
+// The eight floating widgets. Not Plotly, CesiumViewer, Sidebar — those
 // are layout, not widgets, and don't have @close.
 const WIDGETS = [
     "RcInputsViewer",
@@ -12,6 +12,7 @@ const WIDGETS = [
     "AttitudeViewer",
     "MagFitTool",
     "EkfHelperTool",
+    "GuideViewer",
 ];
 
 const layout = readFileSync(

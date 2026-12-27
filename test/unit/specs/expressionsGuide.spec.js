@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import "@/shared/lib/mavextra/mavextra";
 import "@/shared/lib/mavextra/mymavextra";
+import { createApp } from "vue";
+import Guide from "@docs/expressions.md";
+import { store } from "@/shared/stores/index.js";
 import {
     compileExpression,
     findMessages,
@@ -43,4 +46,28 @@ test("the guide has every function, and only those that exist", () => {
         .filter((name) => !internal.has(name));
     expect(names.length).toBeGreaterThan(25);
     expect(names.filter((name) => !inGuide.has(name))).toEqual([]);
+});
+
+test("in the app, the examples that fit the log can be plotted", () => {
+    store.messageTypes = { ATT: { expressions: ["Roll", "DesRoll"] } };
+    const app = createApp(Guide);
+    const $emit = vi.fn();
+    app.config.globalProperties.$eventHub = { $emit };
+    const root = document.createElement("div");
+    app.mount(root);
+
+    const example = "ATT.DesRoll - ATT.Roll";
+    const plottable = [...root.querySelectorAll(".example__plot")];
+    expect(plottable.length).toBeLessThan(5);
+    plottable.find((button) => button.ariaLabel === `Plot ${example}`).click();
+    expect($emit).toHaveBeenCalledWith("togglePlot", example);
+
+    // the index leads to sections that exist
+    const links = [...guide.matchAll(/\]\(#([\w-]+)\)/g)];
+    expect(links.length).toBeGreaterThan(5);
+    for (const [, section] of links) {
+        expect(root.querySelector(`#guide-${section}`)).not.toBeNull();
+    }
+    app.unmount();
+    store.messageTypes = {};
 });

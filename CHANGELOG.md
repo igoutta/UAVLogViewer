@@ -27,7 +27,9 @@ The work is split in two:
   `diff`, `sim_body_rates`, and `delta` with a time. `getParam()`, `ln`,
   `arcsin`, `arccos` and `arctan` work too.
 - A [guide to plot expressions](docs/expressions.md): the fields, operators and functions,
-  with examples to copy for each kind of log.
+  with examples for each kind of log. The help button of Plots, always in sight, shows it
+  in a window, to read while you write, also without a connection. The examples that your
+  log has the data for are plotted with a click, and removed with another.
 - DataFlash logs: the functions that use a position (`expected_mag`, `mag_yaw`,
   `earth_field_error`, `distance_home`...) work, and so do their presets. They took the
   coordinates for degrees, and the log has them multiplied by 10,000,000.

@@ -23,6 +23,7 @@ src/
         ├── AttitudeWidget.vue
         ├── DeviceIDViewer.vue
         ├── EkfHelperTool.vue
+        ├── GuideViewer.vue
         ├── MagFitTool.vue
         ├── MessageViewer.vue
         ├── ParamViewer.vue

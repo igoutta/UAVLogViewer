@@ -24,6 +24,7 @@ RUN npm ci && \
 COPY .git ./.git
 COPY src ./src
 COPY public ./public
+COPY docs ./docs
 COPY .gitmodules .postcssrc.js index.html vite.config.js ./
 
 # Initialise submodules only if .gitmodules exists (network required),

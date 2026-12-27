@@ -1,16 +1,20 @@
 <template>
     <section class="panel-section">
-        <button
-            v-collapse-toggle="name"
-            type="button"
-            class="section-header"
-            :title="description"
-        >
-            <i class="expand--closed fa-solid fa-caret-right"></i>
-            <i class="expand--open fa-solid fa-caret-down"></i>
-            {{ title }}
-            <small v-if="note">{{ note }}</small>
-        </button>
+        <div class="section-bar">
+            <button
+                v-collapse-toggle="name"
+                type="button"
+                class="section-header"
+                :title="description"
+            >
+                <i class="expand--closed fa-solid fa-caret-right"></i>
+                <i class="expand--open fa-solid fa-caret-down"></i>
+                {{ title }}
+                <small v-if="note">{{ note }}</small>
+            </button>
+            <!-- its own buttons, at the right of the bar -->
+            <slot name="actions" />
+        </div>
         <Collapse :name="name" :visible="visible" :forced="forced">
             <slot />
         </Collapse>
@@ -40,33 +44,42 @@ export default {
 </script>
 
 <style scoped>
-.section-header {
+.section-bar {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    width: 100%;
     height: 34px;
-    padding: 0 0.75rem;
-    border: 0;
     border-top: 1px solid rgb(91 100 117 / 40%);
     background: #1a1e24;
     color: #fff;
+    transition: background-color 0.15s ease;
+}
+
+.section-header {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    height: 100%;
+    padding: 0 0.75rem;
+    border: 0;
+    background: none;
+    color: inherit;
     font-family: inherit;
     font-size: 0.8125rem;
     font-weight: 700;
     text-align: start;
-    transition: background-color 0.15s ease;
 }
 
-.section-header:hover {
+.section-bar:has(.section-header:hover) {
     background: color-mix(in srgb, #1a1e24 92%, white);
 }
 
-.section-header:active {
+.section-bar:has(.section-header:active) {
     background: #252b33;
 }
 
-i {
+.section-header i {
     width: 10px;
     color: #a0a8b8;
     font-size: 0.75rem;

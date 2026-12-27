@@ -391,6 +391,7 @@ export default {
     flex: 1 1 0;
     min-height: 0;
     overflow: hidden auto;
+    scroll-padding-top: 34px; /* the bar of the plots */
 }
 
 .undo {

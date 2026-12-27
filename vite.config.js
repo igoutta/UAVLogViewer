@@ -6,6 +6,7 @@ import vue from "@vitejs/plugin-vue";
 import eslint from "vite-plugin-eslint2";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 import messageDocs from "./src/assets/logmetadata/messageDocsPlugin.js";
+import guide from "./src/features/guide/guidePlugin.js";
 
 // The commit the app is built from, shown in the sidebar. Read from .git instead of running git;
 // in a worktree .git is a file naming its git directory. "unknown" without a repository.
@@ -48,7 +49,8 @@ export default defineConfig(({ command, mode }) => ({
     // relative URLs: dist/ works wherever it is served from
     base: "./",
     plugins: [
-        vue(),
+        guide(),
+        vue({ include: [/\.vue$/, /\.md$/] }),
         messageDocs(),
         viteStaticCopy({
             targets: CESIUM_FOLDERS.map((dir) => ({
@@ -72,7 +74,10 @@ export default defineConfig(({ command, mode }) => ({
         global: "globalThis",
     },
     resolve: {
-        alias: { "@": fileURLToPath(new URL("src", import.meta.url)) },
+        alias: {
+            "@": fileURLToPath(new URL("src", import.meta.url)),
+            "@docs": fileURLToPath(new URL("docs", import.meta.url)),
+        },
     },
     // the vehicle models and the sample log are imported as file URLs
     assetsInclude: ["**/*.glb", "**/*.tlog"],

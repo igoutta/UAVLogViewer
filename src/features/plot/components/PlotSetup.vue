@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div class="plot-setup">
         <panel-section
             name="plots"
             title="Plots"
@@ -7,6 +7,21 @@
             visible
             :forced="folded ? false : null"
         >
+            <template #actions>
+                <button
+                    type="button"
+                    class="help"
+                    title="Plot Guide: how to write expressions"
+                    aria-label="Plot Guide"
+                    :aria-pressed="state.showGuide"
+                    @click="state.showGuide = !state.showGuide"
+                >
+                    <i
+                        class="fa-solid fa-circle-question"
+                        aria-hidden="true"
+                    ></i>
+                </button>
+            </template>
             <div class="plots">
                 <template
                     v-for="(field, index) in state.expressions"
@@ -222,6 +237,50 @@ export default {
 };
 </script>
 <style scoped>
+/* the bar stays at the top while the presets and the fields scroll under it: these two leave it
+   to the list that holds the three sections */
+
+.plot-setup,
+.panel-section {
+    display: contents;
+}
+
+.panel-section :deep(.section-bar) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    flex: none;
+}
+
+.help {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0 0.375rem;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: #fff;
+    font-size: 1rem;
+    transition: background-color 0.15s ease;
+}
+
+.help:hover {
+    background: rgb(255 255 255 / 12%);
+}
+
+.help:active {
+    background: rgb(255 255 255 / 18%);
+}
+
+.help[aria-pressed="true"] {
+    color: #64e9ff;
+}
+
 .plots {
     padding: 0.625rem 0.75rem 0;
 }

@@ -85,7 +85,7 @@ The amber `#d47f00` (plane icon in Sidebar.vue) is the single accent for focus, 
 | Buttons         | #1a1e24 to color-mix(in srgb, #1a1e24 92%, white)     | 0.15s ease |
 | Widget's close  | none to #252b33                                       | 0.15s ease |
 | Selects, inputs | border-color to #a0a8b8                               | 0.15s ease |
-| Rows, trashes   | none to rgb(255 255 255 / 6%), rgb(255 255 255 / 12%) | 0.15s ease |
+| Rows, icons     | none to rgb(255 255 255 / 6%), rgb(255 255 255 / 12%) | 0.15s ease |
 
 ## Active / pressed
 
@@ -150,6 +150,9 @@ sections and the footer are `#1a1e24`, with a `1px solid rgb(91 100 117 / 40%)` 
 
 - Section (`PanelSection.vue`): 34px, 13px at weight 700, the caret at the left and, at
   the right, how many things it has. Only Plots, Tools (its open windows) and Files count.
+  Its own buttons, if any, go at the end of the bar.
+- The bar of Plots stays at the top while the three lists scroll under it. At its end is the help, which
+  opens the Plot Guide: `fa-circle-question` in a 28px square without a border, `#64e9ff` while it is open.
 - Row (`TreeRow.vue`): 28px, 13px, the caret or an icon at the left, 14px of indentation
   per level, white at 6% over it when hovered. Units, descriptions and sizes are 11px, `#a0a8b8`,
   and what does not fit ends in an ellipsis. Its other buttons, as the trash, are beside it.
@@ -202,10 +205,12 @@ legend under it, never over the data. The legend and the overview go from edge t
 
 - Title bar (`WidgetBar.vue`): 28px, the tool's icon (`#a0a8b8`) and its name in the sidebar, 12px
   at weight 700, and the X at its right. The window moves by the bar.
-- Content: 11px in normal case. Only headers, the first column of a table and short labels are bold.
+- Content: 11px in normal case, and 13px in the Plot Guide, which is a text to read. Only headers, the first column of a table and short labels are bold.
 - A table with a name in each row has a header with what each column is.
 - Parts of a window (Mag Fit) have a `1px solid #d2d6dc` line between them, not a box each. What goes
   together takes one line, and a title that repeats the header of its table is left out.
+- An example of the Plot Guide is a 32px row, `#e9ecf0`, with its button at the right only if the log has its
+  data. The button is `#252b33` with a `#64e9ff` icon while the example is plotted.
 - They open 200px from the sidebar or more, clear of "Color by", and under the 3D view's toolbar.
 
 ## Start page
