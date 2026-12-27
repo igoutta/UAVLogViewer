@@ -317,5 +317,4 @@ for all cells.
   controls.
 - [`docs/widgets.md`](docs/widgets.md) — the floating tool windows: how to add
   one, their CSS classes and common problems.
-- [`TODO.md`](TODO.md) — current open work on the `upgrade` branch.
 - `scripts/terrain/` — the offline terrain tiler.
