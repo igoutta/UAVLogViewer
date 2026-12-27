@@ -32,6 +32,18 @@ test("the sticks stay inside the gate", () => {
     expect([left.x, left.y, right.x, right.y]).toEqual([-35, -35, 35, 35]);
 });
 
+// a channel's place with those parameters
+const positionWith = (params) => (value, channel) =>
+    RcInputsViewer.methods.position.call(
+        {
+            pitchMap: 1,
+            throttleMap: 2,
+            state: { params: { get: (name) => params[name] } },
+        },
+        value,
+        channel,
+    );
+
 test("the throttle goes from its minimum to its maximum, the others around their trim", () => {
     const params = {
         RC1_TRIM: 1510,
@@ -39,23 +51,40 @@ test("the throttle goes from its minimum to its maximum, the others around their
         RC3_MAX: 1950,
         RC3_TRIM: 1050,
     };
-    const position = (value, channel) =>
-        RcInputsViewer.methods.position.call(
-            {
-                throttleMap: 2,
-                state: { params: { get: (name) => params[name] } },
-            },
-            value,
-            channel,
-        );
+    const position = positionWith(params);
     expect([1050, 1500, 1950].map((value) => position(value, 2))).toEqual([
         0, 50, 100,
     ]);
     expect(position(1510, 0)).toBe(50);
     // without parameters
-    expect(position(1600, 1)).toBe(60);
-    params.RC3_REV = -1;
-    expect(position(1950, 2)).toBe(0);
+    expect(position(1600, 3)).toBe(60);
+});
+
+test("a low pitch is the stick forward", () => {
+    const position = positionWith({});
+    expect([1100, 1500, 1900].map((value) => position(value, 1))).toEqual([
+        90, 50, 10,
+    ]);
+    const [, right] = sticks("2", [50, position(1100, 1), 0, 50]);
+    expect(right.y).toBeLessThan(0);
+});
+
+test.each([
+    ["RCn_REVERSED", { REVERSED: 1 }],
+    ["RCn_REV, in old logs", { REV: -1 }],
+])("a reversed channel: %s", (_, reversed) => {
+    const [[name, value]] = Object.entries(reversed);
+    const position = positionWith({
+        [`RC1_${name}`]: value,
+        [`RC2_${name}`]: value,
+        [`RC3_${name}`]: value,
+    });
+    expect(position(1100, 0)).toBe(90);
+    // back, as in a real log: 1100 asks for the nose up
+    expect(position(1100, 1)).toBe(10);
+    expect(position(2000, 2)).toBe(0);
+    // not that one
+    expect(position(1100, 3)).toBe(10);
 });
 
 describe("the sticks' data", () => {

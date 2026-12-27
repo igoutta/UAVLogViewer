@@ -175,22 +175,25 @@ export default {
         travel(percent) {
             return 0.7 * (Math.min(Math.max(percent, 0), 100) - 50);
         },
-        // where a channel's stick is, from 0 to 100. The throttle goes from its minimum to its
-        // maximum: it has no center, and its RCn_TRIM is usually the minimum
+        // where a channel's stick is, from 0 (down, left) to 100. The throttle goes from its minimum
+        // to its maximum: it has no center, and its RCn_TRIM is usually the minimum
         position(value, channel) {
             const param = (name, fallback) =>
                 Number(
                     this.state.params.get(`RC${channel + 1}_${name}`) ??
                         fallback,
                 );
-            const reverse = param("REV", 1);
+            let percent = (value - param("TRIM", 1500) + 500) / 10;
             if (channel === this.throttleMap) {
                 const min = param("MIN", 1000);
                 const max = param("MAX", 2000);
-                const percent = (100 * (value - min)) / (max - min);
-                return reverse < 0 ? 100 - percent : percent;
+                percent = (100 * (value - min)) / (max - min);
             }
-            return ((value - param("TRIM", 1500)) * reverse + 500) / 10;
+            // RCn_REV, -1 or 1, is the name in old logs
+            const isReversed = param("REVERSED", 0) > 0 || param("REV", 1) < 0;
+            // a low pitch is the stick forward (nose down)
+            const isPitch = channel === this.pitchMap;
+            return isReversed === isPitch ? percent : 100 - percent;
         },
         // the same for DJI's sticks, up and to the right from -1 to 1
         normalizedPosition(value) {

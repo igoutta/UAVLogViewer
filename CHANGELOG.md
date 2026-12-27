@@ -306,6 +306,8 @@ The work is split in two:
 - The RC inputs appear sooner, also follow the plot's cursor with telemetry logs,
   and no longer ask forever for data the log does not have. The throttle is at the
   bottom at zero: it was in the center when `RC3_TRIM` is its minimum.
+- The RC inputs draw the pitch of ArduPilot logs the right way: a low value is the stick
+  forward, and it showed back. Reversed channels (`RCn_REVERSED`) are no longer mirrored.
 - The attitude, RC inputs, EKF and message windows open at the current moment of the
   flight. The first two stayed level and centered until the time moved.
 - At the start of the flight the 3D view announced a time one day later: the
