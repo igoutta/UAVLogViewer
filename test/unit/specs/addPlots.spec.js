@@ -62,3 +62,23 @@ test("an expression without messages has the times of the attitude, whatever the
         expect(Plot.methods.expressionTimes.call({ state }, [])).toBe(times);
     }
 });
+
+test("the axes go over the first one in use, not always over axis 0", () => {
+    const plot = component();
+    const line = (axis) => ({ name: "ATT.Roll", color: "#ff0000", axis });
+    const ids = ["", 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    const axes = Object.fromEntries(ids.map((id) => [`yaxis${id}`, {}]));
+    const layout = () => {
+        plot.fitAxes(axes);
+        const { yaxis, yaxis2, yaxis3 } = axes;
+        return [yaxis, yaxis2, yaxis3].map(({ visible, overlaying }) =>
+            visible ? (overlaying ?? "first") : "hidden",
+        );
+    };
+    plot.state.expressions = [line(0), line(1), line(2)];
+    expect(layout()).toEqual(["first", "y", "y"]);
+    plot.state.expressions = [line(1), line(2)];
+    expect(layout()).toEqual(["hidden", "first", "y2"]);
+    plot.state.expressions = [line(2)];
+    expect(layout()).toEqual(["hidden", "hidden", "first"]);
+});

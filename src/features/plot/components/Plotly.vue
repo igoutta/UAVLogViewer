@@ -38,7 +38,6 @@ import {
 const yAxis = (side) => ({
     side,
     anchor: "free",
-    overlaying: "y",
     // Plotly 4 would sync the ticks of an overlaying axis to the first one's
     tickmode: "auto",
     showtickprefix: "last",
@@ -65,7 +64,7 @@ const plotOptions = {
     plot_bgcolor: "#f8f8f8",
     paper_bgcolor: "white",
     margin: { t: 8, l: 12, b: 8, r: 12 },
-    yaxis: { ...yAxis("left"), anchor: "x", overlaying: undefined },
+    yaxis: { ...yAxis("left"), anchor: "x" },
     yaxis2: yAxis("left"),
     yaxis3: yAxis("left"),
     yaxis4: yAxis("right"),
@@ -422,20 +421,22 @@ export default {
                 this.addPlots([[fieldname, axis, color]]);
             }
         },
-        // only the axes in use, and one grid for all
-        fitAxes() {
-            let first = true;
+        // Only the axes in use, and one grid for all. The first one in use has the others over it:
+        // over one that is not there, each would have a background that hides the lines before it
+        fitAxes(layout) {
+            let first;
             for (const [index, name] of Y_AXES.entries()) {
                 // saved presets may hold the axis as a string
                 const fields = this.state.expressions.filter(
                     (field) => Number(field.axis) === index,
                 );
-                const axis = plotOptions[name];
+                const axis = layout[name];
                 axis.visible = fields.length > 0;
-                axis.showgrid = axis.visible && first;
+                axis.overlaying = first;
+                axis.showgrid = axis.visible && !first;
                 axis.zeroline = axis.showgrid;
                 if (axis.visible) {
-                    first = false;
+                    first ??= name.replace("axis", ""); // yaxis2 is y2
                     Object.assign(axis, axisColors(fields));
                 }
             }
@@ -675,7 +676,7 @@ export default {
             if (this.keptRange) {
                 plotOptions.xaxis.range = this.keptRange.map(axis.toAxis);
             }
-            this.fitAxes();
+            this.fitAxes(plotOptions);
             this.plot.flight = this.flight;
             this.plot.draw(traces, plotOptions, [this.windowButton()]);
             this.state.plotLoading = false;

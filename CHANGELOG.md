@@ -74,6 +74,8 @@ The work is split in two:
 - The legend is above the data instead of over it, with the statistics in color and a new
   one, the standard deviation. Long expressions are cut there, and whole on hover and in
   the CSV.
+- Every line shows without one on axis 0, such as after removing the first plot. Only the
+  last one did.
 - 10 y axes instead of 6. They take the room of their numbers, without titles, and there is
   one grid instead of one for each axis. An axis that several lines share has a dot of the
   color of each one.
