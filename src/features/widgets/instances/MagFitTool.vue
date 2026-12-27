@@ -134,7 +134,7 @@
                             </tr>
                             <!-- what the fit found, under what the log has -->
                             <tr v-if="newCorrections[index]">
-                                <th scope="row">New</th>
+                                <th scope="row">New {{ index }}</th>
                                 <td
                                     v-for="(value, column) in shownOffsets(
                                         newCorrections[index],

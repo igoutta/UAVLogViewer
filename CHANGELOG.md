@@ -216,7 +216,8 @@ The work is split in two:
   3D view. They are less transparent, and their text is not in capitals.
 - Sensors is a table: the parameter, the sensor, its address and its bus.
 - Mag Fit takes half the space: the position and the comparison of two compasses are a line
-  each, and what a fit finds shows in the same table, under the values of the log.
+  each, and what a fit finds shows in the same table, under the values of the log, with the
+  number of its compass (New 0, New 1…).
 - Save, in Parameters, and the download of Mag Fit write `.param` files as Mission Planner's
   (`NAME,value`), which it opens directly. They were `.txt` files with another format each.
   They keep their comments.
