@@ -62,21 +62,6 @@
                     <plotSetup :folded="words.length > 0" />
                     <message-menu />
                 </div>
-                <!-- at the bottom of what shows, so the rows do not move under the mouse -->
-                <div v-if="undoable" class="undo" role="status">
-                    <span>{{ undoText }}</span>
-                    <button
-                        type="button"
-                        class="text-button"
-                        @click="undoPlots(state)"
-                    >
-                        <i
-                            class="fa-solid fa-rotate-left"
-                            aria-hidden="true"
-                        ></i
-                        >Undo
-                    </button>
-                </div>
             </div>
             <!-- these stay in sight, whatever the lists above take -->
             <div v-show="state.processDone" class="fixed-sections">
@@ -192,7 +177,7 @@ import MatchedText from "./MatchedText.vue";
 import TreeRow from "./TreeRow.vue";
 import { matches, searchWords } from "@/features/sidebar/lib/search.js";
 import { computed } from "vue";
-import { store, undoablePlots, undoPlots } from "@/shared/stores/index.js";
+import { store } from "@/shared/stores/index.js";
 import { downloadData } from "@/shared/lib/download.js";
 import { toolsFor } from "@/features/sidebar/lib/tools.js";
 import PlotSetup from "@/features/plot/components/PlotSetup.vue";
@@ -259,15 +244,6 @@ export default {
             }
             return this.state.showMap ? "Hide the 3D view" : "Show the 3D view";
         },
-        undoable() {
-            return undoablePlots(this.state);
-        },
-        undoText() {
-            const { plots, names } = this.undoable;
-            const count =
-                plots.length === 1 ? "1 plot" : `${plots.length} plots`;
-            return `${count} ${names.length > 0 ? "replaced" : "removed"}`;
-        },
         openWindows() {
             const open = this.widgets.filter(({ flag }) => this.state[flag]);
             return open.length > 0 ? `${open.length} open` : "";
@@ -306,7 +282,6 @@ export default {
         },
     },
     methods: {
-        undoPlots,
         isFound(name) {
             return matches(name, this.words);
         },
@@ -392,20 +367,6 @@ export default {
     min-height: 0;
     overflow: hidden auto;
     scroll-padding-top: 34px; /* the bar of the plots */
-}
-
-.undo {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 40px;
-    padding: 0 0.75rem;
-    border-top: 1px solid rgb(91 100 117 / 40%);
-    background: #1a1e24;
-    font-size: 0.8125rem;
 }
 
 /* they open upwards; in a low window they scroll and leave room for the lists */

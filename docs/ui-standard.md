@@ -167,8 +167,8 @@ A tool shows only when the log has its data (`needs`, in `features/sidebar/lib/t
 The search shows only what it finds, in open sections, with the text that matches in bold and
 underlined. The sections without results go away, and Plots folds.
 
-Undo is a 40px bar over the bottom of the lists, so nothing moves under the mouse. It goes
-away when the plots change. What can be undone never asks first.
+Undo is in the bar of Plots, before the help, with how many plots were removed or replaced in the place
+of the count, so nothing moves under the mouse. It goes away when the plots change. What can be undone never asks first.
 
 Plot and 3D are switches: lit while their view shows. The plot has no close button
 of its own. Hiding a view never deletes anything.

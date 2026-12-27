@@ -1,7 +1,11 @@
-import { createApp } from "vue";
+import { createApp, nextTick } from "vue";
 import PlotSetup from "@/features/plot/components/PlotSetup.vue";
 import { collapseToggle } from "@/shared/ui/collapseToggle.js";
-import { resetLogState, store } from "@/shared/stores/index.js";
+import {
+    clearExpressions,
+    resetLogState,
+    store,
+} from "@/shared/stores/index.js";
 
 let app;
 let bar;
@@ -26,4 +30,24 @@ test("the help opens and closes the guide, and not the section", () => {
     help.click();
     expect(store.showGuide).toBe(false);
     expect(section.ariaExpanded).toBe("true");
+});
+
+test("Undo takes the place of the count, with what was removed", async () => {
+    const plot = { name: "ATT.Roll", axis: 0, color: "#1f77b4" };
+    store.expressions.push(plot, { ...plot, name: "ATT.Pitch" });
+    await nextTick();
+    expect(bar.querySelector("small").textContent).toBe("2");
+    expect(bar.querySelector(".text-button")).toBeNull();
+
+    clearExpressions(store);
+    await nextTick();
+    expect(bar.querySelector("small")).toBeNull();
+    expect(bar.querySelector("[role=status]").textContent).toBe("2 removed");
+
+    bar.querySelector(".text-button").click();
+    await nextTick();
+    expect(store.expressions).toHaveLength(2);
+    await nextTick();
+    expect(bar.querySelector("small").textContent).toBe("2");
+    expect(bar.querySelector("[role=status]").textContent).toBe("");
 });

@@ -3,11 +3,21 @@
         <panel-section
             name="plots"
             title="Plots"
-            :note="state.expressions.length || ''"
+            :note="undoable ? '' : state.expressions.length || ''"
             visible
             :forced="folded ? false : null"
         >
             <template #actions>
+                <span class="undo" role="status">{{ undoText }}</span>
+                <button
+                    v-if="undoable"
+                    type="button"
+                    class="text-button"
+                    @click="undoPlots(state)"
+                >
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i
+                    >Undo
+                </button>
                 <button
                     type="button"
                     class="help"
@@ -141,6 +151,8 @@ import {
     firstFreeAxis,
     firstFreeColor,
     clearExpressions,
+    undoablePlots,
+    undoPlots,
 } from "@/shared/stores/index.js";
 import ExpressionEditor from "./ExpressionEditor.vue";
 import ColorPicker from "./ColorPicker.vue";
@@ -167,6 +179,16 @@ export default {
         };
     },
     computed: {
+        undoable() {
+            return undoablePlots(this.state);
+        },
+        undoText() {
+            if (!this.undoable) {
+                return "";
+            }
+            const { plots, names } = this.undoable;
+            return `${plots.length} ${names.length > 0 ? "replaced" : "removed"}`;
+        },
         additionalCompletionItems() {
             const additionalCompletionItems = [
                 "mag_heading_df(MAG[0],ATT)",
@@ -195,6 +217,7 @@ export default {
     },
     methods: {
         clearExpressions,
+        undoPlots,
         advanceAxis(field) {
             const axes = this.state.allAxis;
             const currentIndex = axes.indexOf(field.axis);
@@ -250,6 +273,15 @@ export default {
     top: 0;
     z-index: 1;
     flex: none;
+}
+
+.undo {
+    color: #a0a8b8;
+    font-size: 0.6875rem;
+}
+
+.undo + .text-button {
+    margin-left: 0.5rem;
 }
 
 .help {
