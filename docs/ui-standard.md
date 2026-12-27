@@ -194,7 +194,8 @@ legend under it, never over the data. The legend and the overview go from edge t
 - The y axes, up to 10, five at each side, have no title. Their numbers have the color of their line, halfway to `#444444`; when
   several lines share an axis they are `#444444`, and the top one has a dot of each line's color.
   Only the first axis has a grid.
-- The date and the time zone go once under the first time, without a title.
+- The date and the time zone (or what the time is) go once, under the times and at the center of the
+  axis, at 12px.
 - Labels of events (`#141924`) and parameter changes (`#0b5394`): 11px over white at 85%, with a
   dotted line at their time. One never covers another: those without room are counted (+3) in the
   previous label, which lists them on hover, and a zoom separates them.

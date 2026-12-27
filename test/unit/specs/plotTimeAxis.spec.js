@@ -36,10 +36,9 @@ describe("plot time axis without an absolute time", () => {
             type: "date",
             hoverformat: "%H:%M:%S.%L",
         });
-        // what the time is goes under the first label
-        expect(layout.tickformatstops[1].value).toBe(
-            "%H:%M:%S\nTime since boot",
-        );
+        expect(layout.tickformatstops[1].value).toBe("%H:%M:%S");
+        // under the times, at the center
+        expect(layout.title.text).toBe("Time since boot");
         expect(axis.layout(DAY).hoverformat).toBe("day %-j, %H:%M:%S.%L");
     });
 });
@@ -57,10 +56,18 @@ describe("plot time axis with the log's absolute time", () => {
         );
         const layout = axis.layout(0);
         expect(layout.type).toBe("date");
-        expect(layout.tickformatstops[1].value).toMatch(
-            /^%H:%M:%S\n%b %-d, %Y \(.+\)$/,
-        );
+        expect(layout.tickformatstops[1].value).toBe("%H:%M:%S");
+        expect(layout.title.text).toMatch(/^Jul 7, 2026 \(.+\)$/);
         expect(layout.hoverformat).toBe("%Y-%m-%d %H:%M:%S.%L");
+    });
+
+    test("a flight past midnight shows both days", () => {
+        const axis = timeAxis({ start, timeZone: "America/Mexico_City" });
+        const date = (end) => axis.layout(end).title.text;
+        expect(date(DAY / 2 - 1)).toMatch(/^Jul 7, 2026 \(/);
+        expect(date(DAY / 2)).toMatch(/^Jul 7, 2026 – Jul 8, 2026 \(/);
+        // a plot without data has no end
+        expect(date(Number.NaN)).toMatch(/^Jul 7, 2026 \(/);
     });
 
     test("an unknown zone falls back to the browser's", () => {

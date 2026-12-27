@@ -15,17 +15,19 @@ const plottedRange = (page) =>
         .locator(".js-plotly-plot")
         .evaluate((plot) => plot.layout.xaxis.range.map(String));
 
-// The bottom of the plot: the times of its axis and, under them, the bar with the whole log. Measured
-// at once, and again until it is right: Plotly replaces the times each time it draws.
+// The bottom of the plot: the times of its axis, the date under them and, below, the bar with the whole
+// log. Measured at once, and again until it is right: Plotly replaces the times each time it
+// draws.
 async function expectWholePlot(page) {
     await expect(async () => {
-        const { times, bar, width, height } = await page.evaluate(() => {
+        const { times, date, bar, width, height } = await page.evaluate(() => {
             const box = (element) => element.getBoundingClientRect().toJSON();
             const labels = document.querySelectorAll(
                 ".js-plotly-plot .xaxislayer-above .xtick text",
             );
             return {
                 times: [...labels].map(box),
+                date: box(document.querySelector(".js-plotly-plot .xtitle")),
                 bar: box(document.querySelector(".overview")),
                 width: innerWidth,
                 height: innerHeight,
@@ -33,8 +35,10 @@ async function expectWholePlot(page) {
         });
         expect(times.length).toBeGreaterThan(1);
         expect(Math.max(...times.map((t) => t.bottom))).toBeLessThanOrEqual(
-            bar.top + 1,
+            date.top + 1,
         );
+        expect(date.width).toBeGreaterThan(0);
+        expect(date.bottom).toBeLessThanOrEqual(bar.top + 1);
         expect(bar.height).toBeGreaterThan(20);
         expect(bar.bottom).toBeLessThanOrEqual(height);
         expect(bar.right).toBeLessThanOrEqual(width);

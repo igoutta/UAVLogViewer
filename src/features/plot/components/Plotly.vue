@@ -670,7 +670,6 @@ export default {
                 ...axis.layout(axis.fromAxis(dataEnd(traces))),
                 // at the sides Plotly would draw it all again, for a label that ends after the plot
                 automargin: "height",
-                // Plotly turns the times when the date under the first one is wide
                 tickangle: 0,
             };
             if (this.keptRange) {

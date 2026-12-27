@@ -79,7 +79,8 @@ The work is split in two:
 - 10 y axes instead of 6. They take the room of their numbers, without titles, and there is
   one grid instead of one for each axis. An axis that several lines share has a dot of the
   color of each one.
-- The time zone is next to the date; it was cut under the time line.
+- The time zone is next to the date; it was cut under the time line. Both are at the center under
+  the times, and stay there in a zoom. A flight past midnight shows both days.
 - The legend and the time line below the plot go from edge to edge, and its handles are bigger.
 - The name of a flight mode stays on screen when its start is not.
 - A zoom is faster. It no longer works out the track of a hidden 3D view, which is drawn when

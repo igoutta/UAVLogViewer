@@ -18,8 +18,9 @@ const REFRESH_DELAY_MS = 200;
 const CONFIG = {
     scrollZoom: true,
     editable: true,
-    // titles and legend are editable; the marks of the flight are not, the plot places them
+    // the title and the legend are editable; the date under the times and the marks of the flight are not
     edits: {
+        axisTitleText: false,
         shapePosition: false,
         annotationPosition: false,
         annotationTail: false,

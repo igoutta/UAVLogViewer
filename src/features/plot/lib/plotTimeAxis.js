@@ -38,35 +38,39 @@ function parseDate(text) {
     return Date.UTC(year, month - 1, day, hour, minute) + seconds * SECOND;
 }
 
-// What comes after the line break of a tick's label shows once, under the first one, unless it changes:
-// there goes what the time is, without a title that would be under the range slider
+// what the time is goes under the times, at the center
+function axisTitle(text) {
+    return { text, standoff: 4, font: { size: 12 } };
+}
+
 function elapsedLayout(label, days) {
     // past a day the labels count days: "day 1" is the first one
     const day = days ? "day %-j, " : "";
     return {
+        title: axisTitle(label),
         tickformatstops: [
-            {
-                dtickrange: [null, SECOND - 1],
-                value: `${day}%H:%M:%S.%3f\n${label}`,
-            },
-            {
-                dtickrange: [SECOND, DAY - 1],
-                value: `${day}%H:%M:%S\n${label}`,
-            },
-            { dtickrange: [DAY, null], value: `day %-j\n${label}` },
+            { dtickrange: [null, SECOND - 1], value: `${day}%H:%M:%S.%3f` },
+            { dtickrange: [SECOND, DAY - 1], value: `${day}%H:%M:%S` },
+            { dtickrange: [DAY, null], value: "day %-j" },
         ],
         hoverformat: `${day}%H:%M:%S.%L`,
     };
 }
 
-function clockLayout(zoneName) {
-    const date = `%b %-d, %Y (${zoneName})`;
+// first and last: the clock at both ends, as milliseconds whose UTC fields are that time
+function clockLayout(zoneName, first, last) {
+    const day = (clock) =>
+        DateTime.fromMillis(clock, { zone: "utc", locale: "en-US" }).toFormat(
+            "LLL d, yyyy",
+        );
+    const days = [...new Set([first, last].map(day))].join(" – ");
     return {
+        title: axisTitle(`${days} (${zoneName})`),
         tickformatstops: [
-            { dtickrange: [null, SECOND - 1], value: `%H:%M:%S.%3f\n${date}` },
-            { dtickrange: [SECOND, MINUTE - 1], value: `%H:%M:%S\n${date}` },
-            { dtickrange: [MINUTE, DAY - 1], value: `%H:%M\n${date}` },
-            { dtickrange: [DAY, null], value: `%b %-d\n%Y (${zoneName})` },
+            { dtickrange: [null, SECOND - 1], value: "%H:%M:%S.%3f" },
+            { dtickrange: [SECOND, MINUTE - 1], value: "%H:%M:%S" },
+            { dtickrange: [MINUTE, DAY - 1], value: "%H:%M" },
+            { dtickrange: [DAY, null], value: "%b %-d" },
         ],
         hoverformat: "%Y-%m-%d %H:%M:%S.%L",
     };
@@ -129,10 +133,12 @@ export function timeAxis({
         },
         // type and labels; end is the last plotted time
         layout(end) {
+            // no end while there is no data
+            const last = Number.isFinite(end) ? base + end : base;
             return {
                 type: "date",
                 ...(zoneName
-                    ? clockLayout(zoneName)
+                    ? clockLayout(zoneName, base, last)
                     : elapsedLayout(label, end >= DAY)),
             };
         },
