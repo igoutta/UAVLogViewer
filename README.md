@@ -1,23 +1,58 @@
 # UAV Log Viewer
 
 A browser-based log viewer for MAVLink telemetry (`.tlog`), dataflash (`.bin`)
-and DJI (`.txt`) logs. Live demo: [plot.ardupilot.org](http://plot.ardupilot.org).
+and DJI (`.txt`) logs. Live demo: [plot.ardupilot.org](https://plot.ardupilot.org).
 
 How to plot more than a field: see the [guide to plot expressions](docs/expressions.md),
 which is also in the app: the help button of Plots.
 
 What changed: see the [changelog](CHANGELOG.md).
 
-![log seeking](preview.gif "Logo Title Text 1")
+![Moving the mouse over a plot moves the aircraft in the 3D view and in the attitude indicator](preview.gif)
 
 ## Contents
 
+- [What it does](#what-it-does)
 - [Quick start](#quick-start)
 - [Local development](#local-development)
 - [Container development](#container-development)
 - [Production builds](#production-builds)
 - [Offline use with 3D terrain](#offline-use-with-3d-terrain)
 - [Contributor docs](#contributor-docs)
+
+## What it does
+
+Everything happens in your browser: the log is not uploaded.
+
+**Plot any field, next to the flight in 3D.** With the flight modes, the events and
+the parameters that changed. The mouse over the plot moves the vehicle.
+
+![Roll, pitch and altitude of a flight, with its events, over its track on the map](docs/images/plot-and-3d.webp)
+
+**Write expressions.** The guide is in the app, and plots its examples with your log.
+
+![The plot guide open, with two of its examples plotted](docs/images/plot-guide.webp)
+
+**Follow the flight in its windows.** Attitude, RC inputs and messages at the moment you
+choose, and also the parameters and the sensors.
+
+![The RC inputs, the attitude indicator and the messages over the 3D view](docs/images/windows.webp)
+
+**Find what is wrong.** The state of the EKF, and new compass offsets from the flight.
+
+![The EKF Helper and Mag Fit, with the new offsets of a compass](docs/images/magfit-ekf.webp)
+
+**DJI logs too.**
+
+![The flight of a Mavic 2 Enterprise in a DJI log](docs/images/dji.webp)
+
+**To start,** drop a log anywhere on the page, or open the sample.
+
+![The start page, with the place to drop a log](docs/images/start-page.webp)
+
+The flights are public test logs, of ArduPilot and of
+[dji-log-parser](https://github.com/dronerefly/dji-log-parser). Imagery © Esri, Maxar,
+Earthstar Geographics.
 
 ## Quick start
 

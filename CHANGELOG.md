@@ -359,6 +359,7 @@ The work is split in two:
 - A closed tool window stops listening to the parameters, and the event hub has no
   `$once`: nothing used it, and `$off` did not cancel it.
 - `Containerfile.dev`: a development container with hot reload.
+- The README shows what the app does, with pictures and a new preview.
 - The guides match the code: how to add a tool window, the development container
   and the Python version that the terrain tiler needs.
 - The DataFlash parser comes from a fork until its own

@@ -9,12 +9,13 @@ optimization are done; next comes the 2.0.0 release.
 ## Phase 6 — finish
 
 - [ ] Version 2.0.0 in `package.json` and tag `v2.0.0` at the merge.
-- [ ] Docs: screenshots of the changes, from public logs only, and a new
-      `preview.gif`: it is from 2020 and shows the old app.
+- [ ] Take the pictures of the README again (`preview.gif`, `docs/images`)
+      with the version changed: they show 1.0.0. From public logs only.
 - [ ] Rebase `upgrade` onto the fork's `master` once it has `modernize`. Only
       `a68586b` (widgets fix) is missing here, and `upgrade` has its own
       version of it: conflicts expected in the file manager and
-      `ParamViewer.vue`.
+      `ParamViewer.vue`. `master` also has `c0ad4f4`, which takes away ArduPilot's
+      terrain: leave it out.
 - [ ] Merge into the fork's `master` (publishes the GHCR image); rebuild
       the local container.
 - [ ] Remove this `TODO.md` before the upstream PR.
@@ -34,16 +35,12 @@ optimization are done; next comes the 2.0.0 release.
 ## Improvements
 
 - [ ] Add a rule in the 3D scene view to measure distances and angles.
-- [ ] Add a linear compass visualizer in the 3D scene view for the drone.
 
 ## Later (fork issues)
 
-- #1 submarine model scale
 - #2 camera in the URL
-- #3 model orientation
 - #4 presets as objects
 - #5 MagFit points
 - #6 widget interpolation
 - #7 MAVLink 2 signatures
-- #8 compass widget
 - #9 PX4 ULog
