@@ -16,8 +16,7 @@ export default defineConfig({
     reporter: "list",
     use: {
         baseURL: url,
-        // Nothing leaves this computer, so a test is not a visit for the page's analytics:
-        // no program listens at port 9
+        // nothing leaves this computer: no program listens at port 9
         proxy: { server: "http://localhost:9", bypass: "localhost" },
         trace: "retain-on-failure",
         screenshot: "only-on-failure",

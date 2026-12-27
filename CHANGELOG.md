@@ -234,8 +234,8 @@ The work is split in two:
   browser when you close or reload the page.
 - The sidebar's name, buttons and search stay in place: only the lists scroll. A footer
   has the links to GitHub and the guide, and the version. The Home button is gone.
-- Plot and 3D show or hide their view, and are lit while it shows. Hiding keeps everything: the plots and their zoom, the camera and the
-  moment of the flight; hidden, the 3D view uses no processor and does not load again.
+- Plot and 3D show or hide their view, and are lit while it shows. Hiding keeps everything: the
+  plots and their zoom, the camera and the moment of the flight; hidden, the 3D view uses no processor and does not load again.
   A log without positions says why it has no 3D view.
 - The RC inputs open without the 3D view.
 - The search is above the lists and finds messages (`CTUN`), instances (`GPS[0]`), fields,
@@ -333,6 +333,8 @@ The work is split in two:
   (GHSA-p4f5-76q4-ffq7). `npm run dev` listens only on this computer;
   `npm run dev -- --host` opens it to the network.
 - `npm audit` reports nothing, development tools included.
+- Google Analytics loads only on ArduPilot's sites (`*.ardupilot.org`). Forks, containers and
+  development servers counted as visits of plot.ardupilot.org.
 
 ### For contributors
 

@@ -1,6 +1,7 @@
 import { createApp } from "vue";
 import App from "./App.vue";
 import router from "./router";
+import { loadAnalytics } from "./analytics.js";
 import { eventHub } from "@/shared/lib/eventHub.js";
 import { initLeapSeconds } from "@/shared/lib/datetools.js";
 import "@/features/widgets/core/widget.css";
@@ -12,6 +13,8 @@ import { collapseToggle } from "@/shared/ui/collapseToggle.js";
 import "@fortawesome/fontawesome-free/css/all.css";
 import "@fontsource-variable/nunito-sans/wght.css";
 import "@/shared/ui/controls.css";
+
+loadAnalytics();
 
 // Fetch leap-seconds.list before mounting so log parsing uses the
 // runtime table. Falls back to the built-in one on failure, so the
